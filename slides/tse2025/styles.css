@@ -1,0 +1,14 @@
+#references {
+  font-size: 21px;
+  column-count: 2;
+}
+#title-slide > p > a {
+  color: inherit !important;
+}
+/* The colours of the two scatter operators in the formulas: \class{scatterone}{...}. */
+.reveal .scatterone {
+  color: #0072b2;
+}
+.reveal .scattertwo {
+  color: #d55e00;
+}

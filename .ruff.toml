@@ -1,0 +1,5 @@
+[lint]
+# Panache extracts executable chunks before passing them to Ruff. A terminal
+# expression is how Quarto displays a DataFrame, and chunk-local imports cannot
+# be sorted reliably after extraction.
+ignore = ["B018", "I001"]

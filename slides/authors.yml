@@ -1,0 +1,34 @@
+# The authors of the paper, for every deck: metadata-files in their front matter.
+author:
+  - name:
+      given: Camille
+      family: Mondon
+    url: https://camillemondon.com
+    email: camille.mondon@tse-fr.eu
+    orcid: 0009-0007-4569-990X
+    roles:
+      - conceptualization
+      - investigation
+      - writing – original draft
+  - name:
+      given: Huong Thi
+      family: Trinh
+    url: https://sites.google.com/tmu.edu.vn/huongtrinhthi/home
+    email: trinhthihuong@tmu.edu.vn
+    orcid: 0000-0002-5615-5787
+    roles:
+      - conceptualization
+      - investigation
+      - writing – original draft
+  - name:
+      given: Anne M.
+      family: Ruiz
+    url: https://www.tse-fr.eu/fr/people/anne-ruiz-gazen
+    email: anne.ruiz-gazen@tse-fr.eu
+    orcid: 0000-0001-8970-8061
+  - name:
+      given: Christine
+      family: Thomas-Agnan
+    url: https://www.tse-fr.eu/fr/people/christine-thomas-agnan
+    email: christine.thomas@tse-fr.eu
+    orcid: 0000-0002-6430-3110

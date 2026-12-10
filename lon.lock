@@ -7,9 +7,9 @@
       "owner": "cachix",
       "repo": "git-hooks.nix",
       "branch": "master",
-      "revision": "809414f0cdadf82cf11b06c2b29ba9b3168b3297",
-      "url": "https://github.com/cachix/git-hooks.nix/archive/809414f0cdadf82cf11b06c2b29ba9b3168b3297.tar.gz",
-      "hash": "sha256-O2tBn84NNuHrnqNVxx/XqsXwfYvS1YwBh+7CBnbCYsk="
+      "revision": "3bbec39bc90eadfa031e6f3b77272f3f60803e39",
+      "url": "https://github.com/cachix/git-hooks.nix/archive/3bbec39bc90eadfa031e6f3b77272f3f60803e39.tar.gz",
+      "hash": "sha256-U3yTuGBnmXvXoQI3qkpfEDsn9RovQPAjN7ndRco+3u0="
     },
     "nixpkgs": {
       "type": "GitHub",
@@ -17,9 +17,19 @@
       "owner": "NixOS",
       "repo": "nixpkgs",
       "branch": "nixos-unstable",
-      "revision": "d2f67949798825fe853f7c5d0492b8bf016d3f88",
-      "url": "https://github.com/NixOS/nixpkgs/archive/d2f67949798825fe853f7c5d0492b8bf016d3f88.tar.gz",
-      "hash": "sha256-pa4Q0qErvCvzCaaUph7Sm37RhR4xvPrYI8Lgz6k85+A="
+      "revision": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+      "url": "https://github.com/NixOS/nixpkgs/archive/e713fda5ec9fad59317d86214b1ee646a11896ea.tar.gz",
+      "hash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg="
+    },
+    "quarto2nix": {
+      "type": "GitHub",
+      "fetchType": "tarball",
+      "owner": "camillemndn",
+      "repo": "quarto2nix",
+      "branch": "main",
+      "revision": "d4029aca7a28923d0db6deaca79bafec5e630b65",
+      "url": "https://github.com/camillemndn/quarto2nix/archive/d4029aca7a28923d0db6deaca79bafec5e630b65.tar.gz",
+      "hash": "sha256-WnlK64be9/Cs76SyhW2g7FNTuvOaLptW3/w5POiXUcI="
     }
   }
 }

@@ -1,0 +1,728 @@
+---
+title: Coordinate-free ICS for distributional and functional data
+subtitle: |
+  [Doctoral Workshop on *Decision Mathematics and Statistics*](https://www.tse-fr.eu/conferences/2025-doctoral-workshop-decision-mathematics-and-statistics)\
+  [![](images/tse.svg){height='2em'}](https://www.tse-fr.eu/department-mathematics-and-statistics)
+  [![](images/viasm.png){#fig-viasm height='2em'}](https://viasm.edu.vn/)
+date: June 19, 2025
+logo: images/tse.svg
+metadata-files: [../authors.yml]
+bibliography: references/references.bib
+csl: references/chicago-author-date-fr.csl
+format:
+  mslides-revealjs:
+    css:
+      - styles.css
+      - author-name.css
+      # A slide for each level-2 heading, with level-3 headings inside.
+    slide-level: 2
+    smaller: true
+    title-slide-attributes:
+      data-notes: |
+        Today, I will summarise my first article as a PhD student under the supervision
+        of Anne Ruiz and Christine Thomas-Agnan, and in collaboration with Huong Thi Trinh, a
+        researcher from Vietnam Institute for Advanced Study in Mathematics.
+        My statistical topic is at the crossroad between Functional Data Analysis and Dimensionality Reduction,
+        more precisely what we did during the first part of my PhD was adapting a method called coordinate-free ICS to functional
+        and distributional data.
+  mslides-beamer:
+    logo: images/tse.pdf
+    slide-level: 2
+    # The colours of the two scatter operators, as in styles.css.
+    include-in-header:
+      - text: |
+          \definecolor{scatterone}{HTML}{0072B2}
+          \definecolor{scattertwo}{HTML}{D55E00}
+          \newcommand{\class}[2]{\textcolor{#1}{#2}}
+
+filters:
+  - mslides
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(ggplot2)
+library(sf)
+theme_set(theme_minimal(base_size = 16))
+```
+
+## Outline
+
+::: {.notes}
+So that's our theoretical aim.
+In this presentation, in order to make it more interactive, I will also study the example of temperature data, and our aim will be to detect outliers in a data set of density functions that capture the temperature change in Occitanie in the last 60 years.
+Today we focus on Occitanie, although in the article we studied Vietnam.
+Now, let us look at the workflow we propose.
+First, there is a preprocessing step from raw daily maximum temperature measurements to annual temperature distributions, for each station.
+I won't get into details here due to lack of time, but it is a particular technique of density estimation.
+Then a second preprocessing step to transform this time series of temperature distribution into what we call a trend slope density, using density-on-scalar regression.
+Again, I won't get into details, but I will give you the intuition to interpret these density curves.
+:::
+
+- **Theoretical aim:** Generalising ICS to distributional and functional data.
+- **Case study aim:** Detecting meteorological stations with an outlying evolution of their annual temperature distribution.
+
+![Workflow diagram of distributional outlier detection using ICS.](outline.svg){#fig-outline}
+
+# Preprocessing
+
+## From temperature data...
+
+- **Source:** Daily weather observations in Occitanie by [**Météo France**](https://www.data.gouv.fr/fr/datasets/6569b51ae64326786e4e8e1a/).
+
+```{r}
+#| label: fig-occlim_map
+#| fig-cap: Daily maximum temperature per meteorological station in Occitanie between 1950 and 2025.
+#|   3 days chosen at random are extracted from the data set.
+#| fig-format: jpeg
+#| fig-height: 3
+
+library(dda)
+library(sf)
+library(tidyverse)
+set.seed(9)
+
+load("data/france/occitanie.RData")
+load("data/france/ocdepts.RData")
+
+occlim <- unnest(occlim)
+
+selected_times <- sample(unique(occlim$time), 3)
+
+occlim_sample <- occlim |> filter(time %in% selected_times)
+
+ggplot(ocdepts) +
+  geom_sf(alpha = 0) +
+  geom_sf(data = occlim_sample, aes(color = tx)) +
+  scale_color_viridis_c() +
+  facet_wrap(vars(time)) +
+  labs(color = "Temperature")
+```
+
+- **Total size:** 300 stations $\times$ 65 years $\times$ 365 days > **4 million observations**.
+
+## ...through distributional time series...
+
+```{r}
+#| label: fig-oct
+#| fig-cap: Annual maximum temperature densities for the TOULOUSE-BLAGNAC station, grouped by decade.
+#| fig-format: jpeg
+
+oct |>
+  filter(name == "TOULOUSE-BLAGNAC") |>
+  plot_funs(tx, color = year) +
+  facet_wrap(vars(10 * year %/% 10)) +
+  labs(x = "Temperature", y = "Density")
+```
+
+## ...to trend slope densities
+
+**Interpretation:** using odds ratios defined by @maier_additive_2025.
+
+```{r}
+#| label: fig-oct_slope-observation_example
+#| fig-cap: Mean trend slope density across the 300 stations of Occitanie.
+#| fig-width: 8
+#| fig-height: 5
+
+oct_slope <- oct_slope |>
+  mutate(tx = as_dd(tx)) |>
+  st_join(ocdepts, suffix = c("", "_dept")) |>
+  rename(dept = name_dept) |>
+  select(id, name, dept, tx)
+
+c(mean(oct_slope$tx)) |>
+  plot() +
+  geom_hline(yintercept = 1 / diff(oct_slope$tx[[1]]$basis$rangeval), linetype = "dashed") +
+  geom_vline(xintercept = 15, linetype = "dashed") +
+  labs(x = "Temperature", y = "Density")
+```
+
+## Data set of trend slope densities
+
+::: {.columns}
+::::: {.column width="30%"}
+#### Case study
+
+```{r}
+#| label: fig-oct_slope-observations
+#| fig-cap: Data set $D$ of trend slope densities of temperature change for the 300 stations in Occitanie.
+#| fig-width: 4
+#| fig-height: 3
+
+oct_slope |> plot_funs(tx) + labs(x = "Temperature", y = "Density")
+```
+:::::
+
+::::: {.column width="70%"}
+#### Theory
+
+::::::: {.r-stack}
+::::::::: {.fragment .fade-out fragment-index=0}
+**Density data**
+
+- 11-dimensional space $\mathcal C_q^\Delta (a,b)$ of compositional splines.
+- Subspace of the **Bayes Hilbert space** $(B^2 (a,b),\oplus,\odot, \langle\cdot,\cdot\rangle)$\ [@van_den_boogaart_bayes_2014].
+- Inner product
+  $$
+    \langle f, g \rangle_{B^2(a,b)} = \frac1{2(b - a)} \int_a^b \int_a^b \frac{\ln f(x)}{\ln f(y)} \frac{\ln g(x)}{\ln g(y)} dxdy
+  $$
+:::::::::
+
+::::::::: {.fragment .current-visible fragment-index=0}
+**General framework**
+
+- $(E, \langle\cdot,\cdot\rangle)$: $p$-dimensional Euclidean space.
+- *Why a Euclidean space?* To define scatter operators, an inner product is required to have a notion of symmetry and positiveness.
+- Let $X$ be an $E$-valued random object, from which we observe a sample $D = (X_1, \dots, X_n)$.
+:::::::::
+:::::::
+:::::
+:::
+
+## Scatter operators
+
+::: {.columns}
+::::: {.column width="45%"}
+#### Case study
+
+```{r}
+#| label: fig-oct_slope-scatters
+#| fig-cap: Empirical estimates of the scatter operators $\class{scatterone}{\operatorname{Cov}} [X]$ and $\class{scattertwo}{\operatorname{Cov}_4} [X]$ for the data set of slope densities of temperature change in Occitanie.
+#| fig-width: 5
+#| fig-height: 5
+
+library(ICS)
+library(ICSFun)
+
+oct_eval <- oct_slope |>
+  mutate(tx = fda::as.fd(tx)) |>
+  eval_funs(tx, n = 100) |>
+  st_drop_geometry() |>
+  select(x, y, id) |>
+  pivot_wider(names_from = id, values_from = y) |>
+  column_to_rownames("x") |>
+  t()
+
+oct_cov <- cov(oct_eval)
+eps <- 1e-8 * matrix(rnorm(ncol(oct_eval) * nrow(oct_eval), sd = max(abs(oct_eval))), nrow = nrow(oct_eval))
+oct_cov4 <- cov4(oct_eval + eps)
+
+oct_slope_scatters <- crossing(t_1 = colnames(oct_eval), t_2 = colnames(oct_eval)) |>
+  rowwise() |>
+  mutate(Cov = oct_cov[t_1, t_2], Cov_4 = oct_cov4[t_1, t_2]) |>
+  pivot_longer(c(Cov, Cov_4), names_to = "scatter", values_to = "z") |>
+  mutate(t_1 = as.numeric(t_1), t_2 = as.numeric(t_2))
+
+tx_ics <- ICS(fda::as.fd(oct_slope$tx))
+oct_basis <- oct_slope$tx[[1]]$basis
+
+changemat <- to_zbsplines(basis = oct_basis, inv = TRUE)
+gram <- t(changemat) %*% fda::inprod(oct_basis, oct_basis) %*% changemat
+tx_cov_zb <- cov(t(to_zbsplines(c(oct_slope$tx))))
+tx_cov4_zb <- cov4(t(to_zbsplines(c(oct_slope$tx))))
+
+# changemat_inv <- to_zbsplines(basis = oct_basis)
+# tx_cov_b <- t(changemat_inv) %*% tx_cov_zb %*% changemat_inv
+# tx_cov4_b <- t(changemat_inv) %*% tx_cov4_zb %*% changemat_inv
+
+rangeval <- oct_slope$tx[[1]]$basis$rangeval
+tval <- seq(rangeval[1], rangeval[2], length.out = 100)
+
+zbsp <- fda::fd(to_zbsplines(inv = TRUE, coefs = diag(11), basis = oct_basis), oct_basis)
+zbsp_tval <- fda::eval.fd(tval, zbsp)
+tx_cov_grid <- zbsp_tval %*% tx_cov_zb %*% t(zbsp_tval)
+tx_cov4_grid <- zbsp_tval %*% tx_cov4_zb %*% t(zbsp_tval)
+dimnames(tx_cov_grid) <- list(tval, tval)
+dimnames(tx_cov4_grid) <- list(tval, tval)
+
+oct_slope_scatters_2 <- reshape2::melt(tx_cov_grid) |>
+  rename(t_1 = Var1, t_2 = Var2, Cov = value) |>
+  mutate(Cov_4 = reshape2::melt(tx_cov4_grid)$value) |>
+  pivot_longer(c(Cov, Cov_4), names_to = "scatter", values_to = "z")
+
+ggplot(oct_slope_scatters_2) +
+  stat_contour_filled(aes(t_1, t_2, z = z)) +
+  facet_wrap(vars(scatter), nrow = 2) +
+  labs(x = "Temperature", y = "Temperature", fill = "Value")
+```
+:::::
+
+::::: {.column width="55%"}
+#### Theory
+
+- **$w$-weighted covariance operator**
+  $$
+    \begin{multline*}
+      \langle \operatorname{Cov}_w [X] x, y \rangle \\
+      = \mathbb E [ w^2(\| \operatorname{Cov}[X]^{-1/2} (X - \mathbb E X) \|) \\
+      \langle X - \mathbb EX, x \rangle \langle X - \mathbb EX, y \rangle ]
+    \end{multline*}
+  $$
+  for $(x,y) \in E$.
+
+- *Examples.*
+  1. $w = 1$ defines $\class{scatterone}{\operatorname{Cov}}$;
+  2. $w = \operatorname{id}$ defines $\class{scattertwo}{\operatorname{Cov}_4}$.
+
+- **Affine equivariant** and defined **coordinate-freely**: no reference to any basis, exist on every Euclidean space.
+:::::
+:::
+
+# Coordinate-free ICS
+
+## ICS problem
+
+::: {.columns}
+::::: {.column}
+#### Theory
+
+::::::: {#def-ics}
+# ICS problem
+
+$\operatorname{ICS} (X, \class{scatterone}{S_1},\class{scattertwo}{S_2})$: joint diagonalisation of $\class{scatterone}{S_1}[X]$ and $\class{scattertwo}{S_2}[X]$, *i.e*:
+
+$$
+  \left\{ \begin{aligned}
+            \langle \class{scatterone}{S_1} [X] h_j, h_{j'} \rangle & = \delta_{jj'}           \\
+            \langle \class{scattertwo}{S_2}[X] h_j, h_{j'} \rangle  & = \lambda_j \delta_{jj'}
+          \end{aligned} \right.
+$$
+for all $1 \leq j,j' \leq p$ where
+
+- $\lambda_1 \geq \dots \geq \lambda_p \geq 0$ are called **ICS eigenvalues**.
+- $(h_1, \dots, h_p)$ is an **ICS eigenbasis**.
+:::::::
+
+Solutions exist *provided that* $\class{scatterone}{S_1} [X]$ is invertible.
+:::::
+
+::::: {.column}
+#### Case study
+
+::::::: {.r-stack}
+::::::::: {.fragment .fade-out fragment-index=0}
+```{r}
+#| label: fig-oct_slope-ics-eigenvalues
+#| fig-cap: Scree plot of ICS eigenvalues for the data set of slopes densities in Occitanie.
+#| fig-width: 7
+#| fig-height: 5
+
+library(dda)
+
+tx_ics <- ICS(fda::as.fd(oct_slope$tx))
+
+tx_ics_eigen <- tibble(
+  index = factor(names(tx_ics$gen_kurtosis), levels = names(tx_ics$gen_kurtosis)),
+  gen_kurtosis = tx_ics$gen_kurtosis,
+  H_dual = as.list(tx_ics$H_dual),
+)
+
+tx_ics_eigen |>
+  ggplot(aes(index, gen_kurtosis, group = 1)) +
+  geom_line(alpha = 0.5) +
+  geom_point(aes(color = gen_kurtosis), size = 3) +
+  labs(x = "", y = "ICS eigenvalues") +
+  guides(color = "none")
+```
+:::::::::
+
+::::::::: {.fragment .current-visible fragment-index=0}
+```{r}
+#| label: fig-oct_slope-ics-eigendensities
+#| fig-cap: ICS eigendensities for the data set of slope densities in Occitanie.
+#| fig-width: 5
+#| fig-height: 4
+#| fig-format: jpeg
+
+tx_ics_eigen |>
+  mutate(H_dual = as_dd(H_dual)) |>
+  plot_funs(H_dual, color = gen_kurtosis) +
+  facet_wrap(vars(index)) +
+  geom_hline(yintercept = 1 / diff(oct_slope$tx[[1]]$basis$rangeval), linetype = "dotted") +
+  scale_y_continuous(n.breaks = 3) +
+  labs(x = "Temperature", y = "Density") +
+  guides(color = "none")
+```
+:::::::::
+:::::::
+:::::
+:::
+
+## Invariant coordinates
+
+::: {.columns}
+::::: {.column width="70%"}
+#### Case study
+
+```{r}
+#| label: fig-oct_slope-ics-scores
+#| fig-cap: First two invariant coordinates coloured by department.
+
+oct_slope |>
+  cbind(as_tibble(tx_ics$scores)) |>
+  ggplot(aes(IC.1, IC.2, color = dept)) +
+  geom_point() +
+  coord_fixed() +
+  labs(color = "Department")
+```
+:::::
+
+::::: {.column width="30%"}
+#### Theory
+
+For $1 \leq j \leq p$:
+$$
+  z_j = \langle X - \mathbb EX, h_j \rangle
+$$
+is the $i$-th **invariant coordinate** of $X$.
+:::::
+:::
+
+## Reconstructing the curves
+
+::: {.columns}
+::::: {.column}
+#### Case study
+
+```{r}
+#| label: fig-oct_slope-ics-eigen-shifted
+#| fig-cap: Mean slope density across Occitanie, shifted by each ICS dual eigendensity.
+#| fig-width: 6
+#| fig-height: 4
+
+h_dual_shift <- tx_ics$H_dual
+h_dual_shift$coefs <- sweep(h_dual_shift$coefs, 1, -c(mean(oct_slope$tx))$coefs)
+tx_ics_eigen |>
+  mutate(H_dual_shift = as.list(as_dd(h_dual_shift))) |>
+  plot_funs(H_dual_shift, color = gen_kurtosis) +
+  geom_function(fun = function(x) eval(c(mean(oct_slope$tx)), x), color = "black", linetype = "dotted") +
+  scale_y_continuous(n.breaks = 3) +
+  facet_wrap(vars(index)) +
+  labs(x = "Temperature", y = "Density") +
+  guides(color = "none")
+```
+:::::
+
+::::: {.column}
+#### Theory
+
+::::::: {#prp-reconstructing}
+# Reconstructing formula
+
+$$
+  X = \mathbb EX + \sum_{j=1}^p z_j h^*_j
+$$
+where
+$$
+  \begin{aligned}
+    H^* & = (h^*_j)_{1 \leq j \leq p}                           \\
+        & = (\class{scatterone}{S_1} [X] h_j)_{1 \leq j \leq p}
+  \end{aligned}
+$$
+is the dual basis of $H = (h_j)_{1 \leq j \leq p}$.
+:::::::
+:::::
+:::
+
+## A link between ICS problems
+
+::: {#prp-isometry-covw}
+Let $(E, \langle\cdot,\cdot\rangle_E) \overset{\varphi}{\rightarrow} (F, \langle\cdot,\cdot\rangle_F)$ be an isometry between two Euclidean spaces of dimension $p$ and $\class{scatterone}{w_1}, \class{scattertwo}{w_2} : \mathbb R^+ \rightarrow \mathbb R$ two measurable functions.
+For any integrable $E$-valued random object $X$ and for $\ell \in \{ 1, 2 \}$
+$$
+  \operatorname{Cov}_{w_\ell}^F [\varphi(X)] = \varphi \circ \operatorname{Cov}_{w_\ell}^E [X] \circ \varphi^{-1}
+$$
+Moreover, for any basis $H = (h_1, \dots, h_p)$ of $E$ and any $\Lambda = (\lambda_1 \geq \ldots \geq \lambda_p)$
+
+ (i) $(H, \Lambda)$ solves $\operatorname{ICS} (X, \class{scatterone}{\operatorname{Cov}_{w_1}^E}, \class{scattertwo}{\operatorname{Cov}_{w_2}^E})$ in the space $E$
+(ii) $(\varphi(H), \Lambda)$ solves $\operatorname{ICS} (\varphi(X), \class{scatterone}{\operatorname{Cov}_{w_1}^F}, \class{scattertwo}{\operatorname{Cov}_{w_2}^F})$ in the space $F$
+
+are equivalent.
+:::
+
+## Implementation
+
+Let
+
+- $B$ be any basis of $E$;
+- $G_B = (\langle b_i, b_j \rangle)_{1 \leq i,j \leq p}$ its Gram matrix;
+- $[\cdot]_B: E \rightarrow \mathbb R^p$ the coordinates in basis $B$.
+
+::: {#cor-ics-gram}
+### of @prp-isometry-covw
+
+For any basis $H$ of $E$, these are equivalent:
+
+|     |                                       |        |                                                                                                                |      |               |
+| --- | ----------------------------------    | ------ | -----------------------------------------------------------------------------------------------------------    | ---- | ------------- |
+|     |                                       |        |                                                                                                                |      |               |
+| 0.  | $H$                                   | solves | $\operatorname{ICS} (X, \operatorname{Cov}_{w_1}, \operatorname{Cov}_{w_2})$                                   | over | $E$           |
+| 1.  | $\class{scattertwo}{G_B^{1/2}} [H]_B$ | solves | $\operatorname{ICS} (\class{scattertwo}{G_B^{1/2}} [X]_B, \operatorname{Cov}_{w_1}, \operatorname{Cov}_{w_2})$ | over | $\mathbb R^p$ |
+| 2.  | $[H]_B$                               | solves | $\operatorname{ICS} (\class{scattertwo}{G_B} [X]_B, \operatorname{Cov}_{w_1}, \operatorname{Cov}_{w_2})$       | over | $\mathbb R^p$ |
+| 3.  | $\class{scattertwo}{G_B} [H]_B$       | solves | $\operatorname{ICS} ([X]_B, \operatorname{Cov}_{w_1}, \operatorname{Cov}_{w_2})$                               | over | $\mathbb R^p$ |
+|     |                                       |        |                                                                                                                |      |               |
+:::
+
+## Outlier detection using ICS
+
+::: {.columns}
+::::: {.column width="55%"}
+#### Theory
+
+Based on `ICSOutlier`\ [@archimbaud_icsoutlier_2018].
+
+0. **Compute the invariant coordinates.**
+
+::::::: {.fragment .fade-in-then-semi-out fragment-index=1}
+1. **Select $k$ components.** Using the scree plot or D'Agostino normality tests, etc. Now compute the ICS distances: $\sum_{j=1}^k |z_j|^2$.
+:::::::
+
+::::::: {.fragment fragment-index=2}
+2. **Choose a cut-off $\tau$**.
+   Based on Monte Carlo simulations to compute quantiles\ [@archimbaud_ics_2018].
+:::::::
+:::::
+
+::::: {.column width="45%"}
+#### Case study
+
+::::::: {.r-stack}
+::::::::: {.fragment .fade-in-then-out fragment-index=1}
+```{r}
+#| label: fig-oct_slope-ics-distances
+#| fig-cap: ICS distances for $k=1$ selected component.
+#| fig-width: 6
+#| fig-height: 5
+
+tx_out <- ICS_outlier(fda::as.fd(oct_slope$tx), index = 1)
+
+oct_slope <- oct_slope |> mutate(distance = tx_out$ics_distances, outlying = tx_out$outliers == 1)
+
+oct_slope |>
+  mutate(name = ifelse(outlying, name, NA)) |>
+  ggplot(aes(id, distance, color = dept, label = name)) +
+  geom_point() +
+  geom_text() +
+  scale_color_discrete(limits = function(x) ifelse(is.na(x), "", x)) +
+  labs(color = "Outlying\nstations") +
+  theme_minimal() +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), axis.title.x = element_blank())
+```
+:::::::::
+
+::::::::: {.fragment fragment-index=2}
+```{r}
+#| label: fig-oct_slope-ics-distances-thres
+#| fig-cap: !expr paste0("ICS distances for k=1 selected component, with threshold ", signif(tx_out$ics_dist_cutoff, 2), ".")
+#| fig-width: 6
+#| fig-height: 5
+
+oct_slope |>
+  mutate(name = ifelse(outlying, name, NA)) |>
+  ggplot(aes(id, distance, color = dept, label = name)) +
+  geom_point() +
+  geom_text() +
+  scale_color_discrete(limits = function(x) ifelse(is.na(x), "", x)) +
+  geom_hline(yintercept = tx_out$ics_dist_cutoff) +
+  labs(color = "Outlying\nstations") +
+  theme_minimal() +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), axis.title.x = element_blank())
+```
+:::::::::
+:::::::
+:::::
+:::
+
+## Results for the case study
+
+```{r}
+#| label: fig-oct_slope-ics-outlier
+#| fig-cap:
+#|   - Outlying stations for the data set of slope densities in Occitanie.
+#|   - Outlying stations on a map of Occitanie.
+#| layout-ncol: 2
+#| fig-width: 7
+#| fig-height: 5
+
+oct_slope |>
+  filter(outlying) |>
+  plot_funs(tx, color = name) +
+  geom_hline(yintercept = 1 / diff(oct_slope$tx[[1]]$basis$rangeval), linetype = "dotted") +
+  geom_function(fun = function(x) eval(mean(c(oct_slope$tx)), x), color = "black") +
+  labs(x = "Temperature", y = "Density") +
+  guides(color = "none")
+
+ggplot(ocdepts) +
+  geom_sf(alpha = 0) +
+  geom_sf(data = filter(oct_slope, outlying), aes(color = name)) +
+  geom_sf_text(data = filter(oct_slope, outlying), aes(color = name, label = name)) +
+  labs(x = "", y = "", color = "Station")
+```
+
+# Comparison with other methods
+
+## Monte Carlo simulations
+
+::: {.columns}
+::::: {.column}
+1. **Generate density data with outliers** according to 3 different outlier schemes.
+
+2. (Optionally) apply a transformation:
+- log quantile density
+- quantile function
+
+then **choose a metric**:
+
+- $L^2 (a,b)$
+- $B^2 (a,b)$
+- Wasserstein.
+:::::
+
+::::: {.column}
+2. **Compute scores** for 4 different functional outlier detection methods adapted to density data:
+- **Coordinate-free ICS**
+- Distance to median\ [@murph_visualisation_2024]
+- MBD (modified band depth)\ [@sun_functional_2011]
+- MUOD (Massive Unsupervised Outlier Detection) indices\ [@ojo_detecting_2022].
+:::::
+:::
+
+## ROC curves
+
+```{r}
+#| label: fig-comparison-roc
+#| fig-cap: Comparing ICS with other distributional outlier detection methods through simulated ROC curves for several outlier generating schemes.
+#| fig-width: 14
+#| fig-height: 6
+
+# Results averaged over the simulations, computed in the thesis chapter.
+comparison_avg <- readRDS("data/comparison-methods.rds") |> rename(Method = Approach, Transf = Metric)
+
+ggplot(comparison_avg, aes(FPR_avg, TPR_avg, color = Scheme, group = Scheme)) +
+  geom_line() +
+  geom_ribbon(
+    aes(
+      ymin = pmax(0, TPR_avg - TPR_conf),
+      ymax = pmin(1, TPR_avg + TPR_conf),
+      xmin = pmax(0, FPR_avg - FPR_conf),
+      xmax = pmin(1, FPR_avg + FPR_conf),
+      fill = Scheme
+    ),
+    alpha = 0.1,
+    linetype = "dotted"
+  ) +
+  geom_function(fun = identity, linetype = "dotted") +
+  facet_wrap(vars(paste(Method, Transf, sep = "_")), nrow = 2) +
+  coord_fixed() +
+  labs(x = "False Positive Rate (FPR)", y = "True Positive Rate (TPR)", ) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+```
+
+## Area under the curve (AUC)
+
+```{r}
+#| label: fig-comparison-auc
+#| fig-cap: Area under the ROC curve for each outlier detection method.
+
+comparison_auc <- comparison_avg |> group_by(Scheme, Method, Transf) |> summarise(AUC = integrate(approxfun(FPR_avg, TPR_avg), 0, 1)$value)
+
+comparison_auc_summary <- comparison_auc |> group_by(Method, Transf) |> summarise(AUC_avg = mean(AUC)) |> arrange(desc(AUC_avg))
+
+ggplot(comparison_auc_summary, aes(reorder(paste(Method, Transf, sep = "\n"), -AUC_avg), AUC_avg, fill = Method)) +
+  geom_col() +
+  coord_cartesian(ylim = c(0.5, NA)) +
+  labs(x = "")
+```
+
+# *Thank you for listening!* {background-color="#DCF2F1" color="#0F1035"}
+
+- [x] **Temperature distribution data:** reducing the dimension with ICS
+- [x] **Pre-processing:** ICS needs an **inner product** on a **finite-dimensional space** containing all the estimated densities
+- [x] **Coordinate-free ICS:** defining the Invariant Coordinates **without** using a 'canonical' basis (change the inner product rather than transform the dataset)
+- [x] **Implementation:** using coordinates in a CB-spline basis
+- [ ] Submit the [`ICSComplex`](https://github.com/camillemndn/ICSComplex) package to CRAN
+- [ ] ICS in infinite-dimensional Hilbert spaces?
+
+For more details: @mondon_ics_2026.
+
+*Any questions?*
+
+# References
+
+::: {#refs}
+:::
+
+# Appendix {.appendix visibility="uncounted" background-color="#DCF2F1" color="#0F1035"}
+
+## Scatter operators {.appendix visibility="uncounted"}
+
+- $(E, \langle\cdot,\cdot\rangle)$ Euclidean space of dimension $p$.\
+
+- $X \in \mathcal M (\Omega, E)$ random variable over $E$.
+
+- $\mathcal S^{+} (E)$ space of non-negative symmetric operators over $E$.
+
+- $\mathcal {GS}^{+} (E)$ space of positive symmetric operators over $E$.
+
+- $S: \mathcal A \subseteq \mathcal M (\Omega, E) \rightarrow \mathcal S^{+} (E)$ **scatter operator over $\mathcal A$** if:
+
+  - **Invariance by equality in distribution**:
+    $$
+      \forall (X,Y) \in \mathcal A^2, X \sim Y \Rightarrow S[X] = S[Y]
+    $$
+  - It is **affine equivariant** if:
+    $$
+      \forall A \in \mathcal{GL} (E), \forall b \in E, S[AX + b] = A S[X] A^*
+    $$
+
+## Proof of @prp-reconstructing {.appendix visibility="uncounted"}
+
+::: {.proof}
+Let us decompose $S_1[X]^{-1} (X - \mathbb EX)$ over the basis $H$, which is orthonormal in $(E, \langle\cdot, S_1[X]\cdot\rangle)$:
+$$
+  \begin{aligned}
+    S_1[X]^{-1} (X - \mathbb EX) & = \sum_{i=1}^p \langle S_1[X]^{-1} (X - \mathbb EX), S_1[X] h_j \rangle h_j \\
+                                 & = \sum_{i=1}^p \langle X - \mathbb EX, h_j \rangle h_j                      \\
+    S_1[X]^{-1} (X - \mathbb EX) & = \sum_{i=1}^p z_j h_j
+  \end{aligned}
+$$
+The dual basis $H^*$ of $H$ is the one that satisfies $\langle h_j, h^*_j \rangle = \delta_{ij}$ for all $1 \leq i,j \leq p$ and we know from the definition of ICS that this holds for $(S_1[X] h_j)_{1 \leq j \leq p}$.
+:::
+
+## Proof of @cor-ics-gram {.appendix visibility="uncounted"}
+
+::: {.proof}
+In ICS, the first step is to centre the data so wlog: $\mathbb E [X] = 0$.\
+$E$ is **isometric** to $\mathbb R^p$ via the linear isomorphism:
+$$
+  \phi_B: x \mapsto G_B^{1/2} [x]_B
+$$
+Then for any $(x,y) \in E^2$:
+$$
+  \begin{aligned}
+    \langle \operatorname{Cov}_w [X] x, y \rangle_E & = \mathbb E [ w^2(X) \langle X, x \rangle_E \langle X, y \rangle_E ]                                                         \\
+                                                    & = \mathbb E [ w^2([X]_B) \langle G_B^{1/2} [X]_B, G_B^{1/2} [x]_B \rangle \langle G_B^{1/2} [X]_B, G_B^{1/2} [y]_B \rangle ] \\
+                                                    & = \langle \operatorname{Cov}_w (G_B^{1/2} [X]_B) G_B^{1/2} [x]_B, G_B^{1/2} [y]_B \rangle                                    \\
+                                                    & = \langle \operatorname{Cov}_w (G_B [X]_B) [x]_B, [y]_B \rangle                                                              \\
+                                                    & = \langle \operatorname{Cov}_w ([X]_B) G_B [x]_B, G_B [y]_B \rangle
+  \end{aligned}
+$$
+:::
+
+## Bayes space and CB-splines {.appendix visibility="uncounted"}
+
+::: {.r-fit-text}
+**Source:** @van_den_boogaart_bayes_2014 and @machalova_compositional_2021.
+
+- $P = \frac1{\lambda(I)} \lambda$ uniform probability measure over $I = [a,b]$.
+- $L^2_0 (P) = \{ f \in L^2 (P) | \int_I f \mathrm dP = 0 \}$ is a separable Hilbert space.
+- **Centred log-ratio transform** $\operatorname{clr}: p \in \mathbb R^I \mapsto \log(p) - \int_I \log(p) \mathrm dP$ (if it exists)
+- **Bayes space** $B^2 (P) = \{ \operatorname{clr}^{-1} (\{f\}), f \in L^2_0 (I) \}$ inherits the **separable Hilbert space** structure of $L^2_0 (P)$.
+  Each equivalence class contains a density function defined almost everywhere.
+- **B-splines basis** $B = (B_i)_{-q \leq i \leq k}$ of $\mathcal S_{q+1}^\Delta (I) \subset L^2 (P)$, the subspace of polynomial splines on $I$ of order $q + 1$ and with knots $\Delta$.
+- **ZB-splines basis** $Z = (Z_i)_{-q+1 \leq i \leq k-1} = \left( \frac{\mathrm d B_i}{\mathrm dx} \right)_{-q+1 \leq i \leq k-1}$ of $\mathcal Z_q^\Delta (I) = \mathcal S_q^\Delta (I) \cap L^2_0 (P)$
+- **CB-splines basis** $C = (C_i)_{-q+1 \leq i \leq k-1} = (\operatorname{clr}^{-1} (Z_i))_{-q+1 \leq i \leq k-1}$ of $\mathcal C_q^\Delta (I)$ which is a **Euclidean subspace of $B^2 (P)$ of dimension $p = k + q - 1$**.
+:::

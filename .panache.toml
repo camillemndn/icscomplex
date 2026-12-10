@@ -24,8 +24,5 @@ stdin = true
 r = "arity"
 python = "ruff"
 
-[lint.rules]
-undefined-references = false
-citation-keys = false
-missing-chunk-labels = false
-heading-hierarchy = false
+[lint]
+ignore = ["undefined-references", "citation-keys", "missing-chunk-labels", "heading-hierarchy"]

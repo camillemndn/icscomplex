@@ -1,0 +1,680 @@
+/*-- scss:defaults --*/
+
+// Palette
+$accent: #5b3f8c;
+$accent-light: #8b6abf;
+$secondary: #2d6a8a;
+$muted: #6b6b80;
+
+$body-bg: #ffffff;
+$body-color: #1d1d2b;
+$link-color: $accent;
+$link-color-hover: $accent-light;
+$selection-bg: $accent;
+$selection-color: #fff;
+
+// Fonts
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+$font-family-sans-serif: 'Inter', system-ui, sans-serif;
+$font-family-monospace: 'JetBrains Mono', monospace;
+$presentation-font-size-root: 20px;
+$presentation-line-height: 1.4;
+
+// Headings
+$presentation-heading-font: 'Crimson Pro', Georgia, serif;
+$presentation-heading-color: #16213e;
+$presentation-heading-font-weight: 600;
+$presentation-heading-text-transform: none;
+$presentation-heading-letter-spacing: -0.01em;
+$presentation-h1-font-size: 2.4em;
+$presentation-h2-font-size: 2.4em;
+$presentation-h3-font-size: 1.55em;
+
+// Code
+$code-block-bg: #f0ede8;
+$code-block-border-color: #d8d4c4;
+$code-color: $accent;
+$code-bg: rgba($accent, 0.07);
+$code-block-font-size: 1em;
+
+// Callouts
+$callout-color-important: #a8463c;
+$callout-color-note: #2e7d32;
+$callout-color-tip: #00838f;
+$callout-color-warning: #b8860b;
+
+/*-- scss:rules --*/
+
+// ── Font scale ───────────────────────────────────────────────
+// Body text is 1em; everything else is one of these steps.
+
+$size-table: 1em;
+$size-small: 0.75em;
+
+// ── Title slide ──────────────────────────────────────────────
+
+#title-slide {
+  text-align: center;
+
+  h1.title {
+    font-size: 2.1em;
+    font-weight: 700;
+    line-height: 1.15;
+    color: $presentation-heading-color;
+    border-bottom: 3px solid $accent;
+    display: inline-block;
+    padding-bottom: 0.3em;
+    margin-bottom: 0.4em;
+  }
+
+  .subtitle {
+    font-family: $font-family-sans-serif;
+    font-size: 1em;
+    color: $muted;
+  }
+
+  .quarto-title-authors {
+    justify-content: center;
+  }
+
+  .quarto-title-author-name {
+    font-family: $font-family-sans-serif;
+    font-weight: 600;
+    color: $body-color;
+  }
+
+  p.date {
+    font-size: $size-small;
+    color: $muted;
+  }
+
+  img {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0.4em;
+  }
+}
+
+// ── Section title slides (h1) ────────────────────────────────
+
+.reveal .slides section.title-slide.level1 {
+  text-align: center;
+
+  h1 {
+    color: $accent;
+    display: inline-block;
+    padding-bottom: 0.2em;
+    border-bottom: 3px solid rgba($accent, 0.35);
+  }
+}
+
+// reveal.js centres `.center` slides with an inline `top`, which its overview
+// and scroll view override with `top: … !important`: a flex column centres
+// them there. The scroll view shows every slide, whatever its inline style.
+.reveal.overview .slides section.center:not(.stack)[style*="display: block"],
+.reveal-scroll .scroll-page section.center:not(.stack) {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+// ── Slide titles (h3, the slide level) ───────────────────────
+
+// The title stays at the top and the content is centred vertically in the
+// space below it. reveal.js shows a slide by setting an inline
+// `display: block`, so the flex layout applies to shown slides only, and to
+// every slide in the scroll view, which shows them all.
+.reveal .slides section.slide.level3:not(.scrollable)[style*="display: block"],
+.reveal-scroll .scroll-page section.slide.level3:not(.scrollable) {
+  display: flex !important;
+  flex-direction: column;
+  // `safe`: content taller than the slide overflows downwards, never over the
+  // title.
+  justify-content: safe center;
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: 2.6em;
+}
+
+.reveal .slides section.slide.level3:not(.scrollable) > h3 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+
+.reveal .slides section.slide.level3 > h3 {
+  position: relative;
+  margin-bottom: 0.8em;
+  padding-bottom: 0.2em;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: $accent;
+  }
+}
+
+// The title of the section, small above the slide title.
+.reveal .slides section.slide.level3 > h3[data-section]::before {
+  content: attr(data-section);
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 0.3em;
+  font-family: $font-family-sans-serif;
+  font-size: 0.42em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: $accent;
+  opacity: 0.7;
+}
+
+.reveal .slides section.level2.center h2 {
+  color: $accent;
+  text-align: center;
+}
+
+// ── Text ─────────────────────────────────────────────────────
+
+.reveal .slides {
+  ul, ol {
+    margin-left: 1.2em;
+  }
+
+  li {
+    margin-bottom: 0.35em;
+  }
+
+  p {
+    margin: 0.5em 0;
+  }
+}
+
+.reveal strong {
+  color: darken($accent, 8%);
+  font-weight: 600;
+}
+
+.reveal em strong, .reveal strong em {
+  color: #c0392b;
+}
+
+.reveal .small {
+  font-size: $size-small;
+  color: $muted;
+}
+
+// ── Centring ─────────────────────────────────────────────────
+
+// Quarto lays columns out as top-aligned inline blocks: a flex row centres
+// them vertically against each other.
+.reveal div.columns {
+  display: flex;
+  align-items: center;
+
+  > div.column {
+    flex: none;
+  }
+}
+
+.reveal .cell-output-display,
+.reveal .quarto-figure,
+.reveal .cell-output-display svg {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reveal img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// ── Callouts (theorems, definitions) ─────────────────────────
+
+// Quarto shrinks callouts to 0.7em with `.reveal .slides section div.callout`:
+// the same selector brings them back to the size of the body text.
+.reveal .slides section div.callout {
+  font-size: 1em;
+  border-radius: 6px;
+  margin: 0.6em 0;
+
+  .callout-header {
+    font-family: $presentation-heading-font;
+    font-weight: 600;
+  }
+
+  div.callout-body,
+  div.callout-body-container,
+  div.callout-title {
+    font-size: 1em;
+  }
+
+  div.callout-body {
+    font-weight: normal;
+  }
+
+  // Quarto lays callouts out as flex rows, which shrinks the body to its
+  // content: the body has to fill the callout for display maths to be
+  // centred across it. Its padding counts in that width, so that it does not
+  // overflow on the right.
+  div.callout-body,
+  div.callout-content {
+    flex: 1 1 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+// Each type of result in its own colour: border, background and title.
+@each $type, $color in (
+  "important": $callout-color-important,
+  "note": $callout-color-note,
+  "tip": $callout-color-tip,
+  "warning": $callout-color-warning
+) {
+  .reveal .slides section div.callout.callout-#{$type} {
+    border-left-color: $color;
+    background: rgba($color, 0.06);
+
+    .theorem-title strong,
+    .callout-title,
+    .callout-title strong {
+      color: $color;
+    }
+  }
+}
+
+// ── Colour code: signal and noise, in text and formulas ──────
+
+// Text spans `[...]{.signal}` and the `\signal{}`, `\noise{}`, `\mixed{}`
+// macros of the formulas, which MathJax renders with the same classes. The
+// data mix signal and noise: their colour is the violet between the two.
+$signal: #1c7ed6;
+$noise: #d6336c;
+
+.reveal .signal {
+  color: $signal;
+}
+
+.reveal .noise {
+  color: $noise;
+}
+
+.reveal .mixed {
+  color: $accent;
+}
+
+// The pair of scatter operators: Cov (S_1) and Cov_4 (S_2).
+.reveal .cov {
+  color: #2f9e44;
+}
+
+.reveal .covfour {
+  color: #e8590c;
+}
+
+// The noise eigenvalue alpha, in the colour of the noise.
+.reveal .noisealpha {
+  color: $noise;
+}
+
+// Bold text keeps the colour of its class, not the accent of `strong`.
+.reveal .signal strong,
+.reveal .noise strong,
+.reveal .mixed strong {
+  color: inherit;
+}
+
+// ── Badges: contribution, dimension, model ───────────────────
+
+.reveal .badge {
+  display: inline-block;
+  font-family: $font-family-sans-serif;
+  font-size: $size-small;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 0.05em 0.6em;
+  margin-left: 0.3em;
+  border-radius: 1em;
+  border: 1.5px solid currentColor;
+  vertical-align: 0.1em;
+}
+
+.reveal .badge.contribution {
+  color: #fff;
+  background: $accent;
+  border-color: $accent;
+}
+
+.reveal .badge.finite {
+  color: $secondary;
+}
+
+.reveal .badge.model {
+  color: $callout-color-warning;
+}
+
+.reveal .badge.free {
+  color: $muted;
+}
+
+// ── Tables ───────────────────────────────────────────────────
+
+// Every table is sized to its content: pandoc only gives column widths (and
+// full width) to tables whose source lines exceed 72 characters.
+.reveal table {
+  font-size: $size-table;
+  border-collapse: collapse;
+  margin: 0.8em auto;
+  width: auto !important;
+
+  col {
+    width: auto !important;
+  }
+
+  th {
+    background: rgba($accent, 0.08);
+    font-weight: 600;
+    border-bottom: 2px solid rgba($accent, 0.3);
+  }
+
+  td, th {
+    padding: 0.4em 0.8em;
+    border: 1px solid rgba($body-color, 0.1);
+    vertical-align: middle;
+  }
+
+  tr:nth-child(even) td {
+    background: rgba($body-color, 0.02);
+  }
+
+  // Quarto's theme drops the last row's bottom border, which leaves the
+  // table open at the bottom.
+  tbody tr:last-child td,
+  tbody tr:last-child th {
+    border-bottom: 1px solid rgba($body-color, 0.1);
+  }
+}
+
+// The table of the three versions is filled in over several slides: a fixed
+// layout keeps its columns in place from one slide to the next.
+// The same column widths and row heights on every slide of the table, finite
+// and infinite. Pandoc writes `<col>` widths from the dashes of each table,
+// so they are overridden here.
+.reveal .versions table {
+  table-layout: fixed;
+  width: 85% !important;
+
+  col:nth-child(1), th:nth-child(1), td:nth-child(1) { width: 20% !important; }
+  col:nth-child(2), th:nth-child(2), td:nth-child(2) { width: 38% !important; }
+  col:nth-child(3), th:nth-child(3), td:nth-child(3) { width: 42% !important; }
+
+  td {
+    height: 2.4em;
+    text-align: center;
+  }
+
+  th {
+    text-align: center;
+  }
+
+  // Cells of the versions built so far in the talk.
+  .done {
+    display: inline-block;
+    padding: 0.15em 0.5em;
+    border-radius: 6px;
+    background: rgba($accent, 0.14);
+    box-shadow: inset 0 0 0 2px $accent;
+  }
+}
+
+// The text above and below the table takes the same height on every slide of
+// the table, so that the table stays in place from one slide to the next: the
+// text above sits on the table, the text below hangs from it.
+.reveal .versions-before,
+.reveal .versions-after {
+  display: flex;
+  flex-direction: column;
+}
+
+.reveal .versions-before {
+  min-height: 5.5em;
+  justify-content: flex-end;
+}
+
+.reveal .versions-after {
+  min-height: 4em;
+  justify-content: flex-start;
+}
+
+// The same table with a first column naming each version.
+.reveal .versions.labelled table {
+  width: 95% !important;
+
+  col:nth-child(1), th:nth-child(1), td:nth-child(1) { width: 20% !important; }
+  col:nth-child(2), th:nth-child(2), td:nth-child(2) { width: 16% !important; }
+  col:nth-child(3), th:nth-child(3), td:nth-child(3) { width: 30% !important; }
+  col:nth-child(4), th:nth-child(4), td:nth-child(4) { width: 34% !important; }
+}
+
+// A table whose last three columns sit above the three panels of the figure
+// below it: a first column of width 0.8, then panels of width 1 separated by
+// arrows of width 1/4, out of 4.3.
+.reveal .aligned table {
+  table-layout: fixed;
+  width: 100% !important;
+
+  col:nth-child(1), th:nth-child(1), td:nth-child(1) { width: 18.60% !important; text-align: left; }
+  col:nth-child(2), th:nth-child(2), td:nth-child(2) { width: 26.16% !important; }
+  col:nth-child(3), th:nth-child(3), td:nth-child(3) { width: 29.07% !important; }
+  col:nth-child(4), th:nth-child(4), td:nth-child(4) { width: 26.17% !important; }
+
+  td, th {
+    text-align: center;
+  }
+}
+
+// A symbol between two columns of such a table, on the border of its cell.
+.reveal .aligned td {
+  position: relative;
+}
+
+.reveal .aligned .between {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+}
+
+// Operators extended by continuity, to spaces not yet constructed.
+.reveal .extension {
+  color: #9e9e9e;
+}
+
+// C_0 in the table of the infinite-dimensional problems: grey until built,
+// then, at its fragment, in the accent colour and boxed.
+.reveal .fragment.custom.c0-built {
+  color: #9e9e9e;
+  display: inline-block;
+  padding: 0.15em 0.5em;
+  border-radius: 6px;
+}
+
+.reveal .fragment.custom.c0-built.visible {
+  color: $accent;
+  background: rgba($accent, 0.14);
+  box-shadow: inset 0 0 0 2px $accent;
+}
+
+// The same frame, shown from the start.
+.reveal .c0-box {
+  display: inline-block;
+  padding: 0.15em 0.5em;
+  border-radius: 6px;
+  color: $accent;
+  background: rgba($accent, 0.14);
+  box-shadow: inset 0 0 0 2px $accent;
+}
+
+// A column whose content is centred.
+.reveal .centered {
+  text-align: center;
+}
+
+.reveal .aligned img,
+.reveal .aligned .r-stack > * {
+  width: 100%;
+}
+
+// The badge of a figure shown in the model, in the blank first column.
+.reveal .aligned .with-model {
+  position: relative;
+}
+
+.reveal .aligned .figure-badge {
+  position: absolute;
+  left: 2%;
+  top: 45%;
+}
+
+// ── Code ─────────────────────────────────────────────────────
+
+.reveal pre {
+  border-radius: 6px;
+  border: 1px solid $code-block-border-color;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.reveal code {
+  font-size: 1em;
+}
+
+// ── Logo (top right) and slide number (bottom right) ─────────
+
+// The logo and the slide number are outside the slides, which reveal.js
+// scales to the window: their size and position follow the window instead, as
+// for a 1280 x 720 slide, so that the logo never reaches the title rule.
+.reveal .slide-logo {
+  top: min(14px, 1.94vh) !important;
+  bottom: auto !important;
+  right: min(18px, 1.4vw) !important;
+  max-height: min(2.6rem, 5.8vh, 3.25vw) !important;
+}
+
+.reveal .slide-number,
+.reveal.has-logo .slide-number {
+  top: auto !important;
+  bottom: min(12px, 1.67vh) !important;
+  right: min(18px, 1.4vw) !important;
+  font-family: $font-family-sans-serif;
+  font-size: min(#{$size-small}, 1.17vw, 2.08vh);
+  font-weight: 700;
+  color: $accent;
+  background: transparent;
+}
+
+// ── Footer and progress bar ──────────────────────────────────
+
+// On the line of the slide number: same bottom, padding and line height.
+// Name on the left, title in the centre, occasion on the right, all between
+// the menu button (bottom left) and the slide number (bottom right), in the
+// style of the section title above the slide titles. The 80px on each side
+// clear the menu button (8px + 2.2rem) and the slide number (18px + its width);
+// the maximum width keeps the three together on wide screens.
+// The footer is outside the slides, which reveal.js scales to the window: its
+// size and margins follow the window instead, as for a 1280 x 720 slide.
+.reveal .footer.footer-default {
+  position: absolute;
+  left: min(80px, 6.25vw);
+  right: min(80px, 6.25vw);
+  bottom: min(12px, 1.67vh);
+  width: auto;
+  margin: 0;
+  padding: 5px 0;
+  font-family: $font-family-sans-serif;
+  font-size: min(0.6em, 0.94vw, 1.67vh);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: $accent;
+  opacity: 0.7;
+
+  p {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1.5em;
+    max-width: 75em;
+    margin: 0 auto;
+    line-height: 1;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .footer-left {
+    justify-self: start;
+  }
+
+  .footer-right {
+    justify-self: end;
+  }
+}
+
+.reveal .progress span {
+  background: $accent;
+}
+
+// ── One font scale: body 1em, small 0.75em, slide titles h3, large titles h1 ─
+
+#title-slide {
+  h1.title {
+    font-size: $presentation-h1-font-size;
+  }
+
+  .quarto-title-author-email,
+  .quarto-title-affiliation {
+    font-size: $size-small;
+  }
+}
+
+// Quarto gives the bibliography slide the class `smaller` (0.7em).
+.reveal .slides section.smaller,
+.reveal div#refs {
+  font-size: 1em !important;
+}
+
+.reveal .slides section.smaller h3 {
+  font-size: $presentation-h3-font-size !important;
+}
+
+.reveal div.csl-entry {
+  font-size: $size-small;
+}
+
+// Figure captions: plots (`figcaption`) and diagrams (`.figcap`).
+.reveal figcaption,
+.reveal .figure-caption,
+.reveal .figcap {
+  display: block;
+  font-size: $size-small !important;
+  color: $muted;
+  text-align: center;
+  margin-top: 0.3em;
+}

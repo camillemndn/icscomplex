@@ -1,0 +1,15 @@
+<script>
+  // Leaving the scroll view, reveal.js rebuilds the slides from their saved
+  // HTML: the MathJax output comes back as static HTML, next to fresh
+  // `math/tex` scripts that MathJax has not processed. The math plugin
+  // typesets each slide it shows, which would render these formulas a second
+  // time. The restored output is kept and its script hidden from MathJax.
+  // Capture phase: this runs before the plugin's `slidechanged` listener.
+  document.querySelector('.reveal').addEventListener('slidechanged', function (event) {
+    event.currentSlide.querySelectorAll('script[type^="math/tex"]').forEach(function (script) {
+      if (!script.MathJax && script.id && document.getElementById(script.id + '-Frame')) {
+        script.type = 'text/x-mathjax-restored';
+      }
+    });
+  }, true);
+</script>

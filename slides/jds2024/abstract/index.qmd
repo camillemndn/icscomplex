@@ -1,0 +1,110 @@
+---
+lang: fr
+bibliography: ../references/references.bib
+format:
+  html:
+    title: Détection d'atypiques sur données de distribution
+    author:
+      - name:
+          given: Camille
+          family: Mondon
+        url: https://camillemondon.com
+        email: camille.mondon@tse-fr.eu
+        orcid: 0009-0007-4569-990X
+        roles:
+          - conceptualization
+          - investigation
+          - writing – original draft
+        affiliations:
+          - id: tse
+            name: Toulouse School of Economics
+            department: Mathematics and Statistics
+            address: 1, Esplanade de l'Université
+            city: Toulouse
+            region: Occitanie
+            country: France
+            postal-code: 31000
+            url: https://www.tse-fr.eu/department-mathematics-and-statistics
+    csl: ../references/chicago-author-date-fr.csl
+    theme: cosmo
+    fig-format: svg
+    code-fold: true
+  pdf:
+    documentclass: article
+    fontsize: 12pt
+    number-sections: true
+    fig-format: pdf
+    cite-method: biblatex
+    biblio-style: authoryear
+    link-citations: true
+    colorlinks: false
+    geometry:
+      - left=2.5cm
+      - right=2.5cm
+      - top=2.5cm
+      - bottom=2.5cm
+    pdf-engine: pdflatex
+    include-in-header:
+      - text: |
+          \setlength{\parindent}{0.6cm}
+---
+
+\begin{center}
+{\Large
+	{\sc Détection d'atypiques sur données de distribution}
+}
+
+\bigskip
+
+Camille Mondon $^{1}$ % \& \underline{Prénom Nom} $^{2}$
+\bigskip
+
+{\it
+$^{1}$ Toulouse School of Economics, France, \href{mailto:camille.mondon@tse-fr.eu}{camille.mondon@tse-fr.eu} \\
+% $^{2}$ Affiliation, Pays et E-mail Auteur 2
+}
+\end{center}
+\bigskip
+
+**Résumé.** Les données de distribution sont une généralisation continue en dimension infinie des données de composition.
+Elles sont souvent observées sous l'une des deux formes suivantes : valeurs non agrégées échantillonnées à partir de chaque loi ou histogrammes.
+Nous décrivons une méthode de lissage des échantillons maximisant une log-vraisemblance pénalisée, afin d'obtenir des coefficients de splines sur lesquels nous appliquons la méthode ICS multivariée.
+
+**Mots-clés.** Densités, diagonalisation, splines, ellipticité
+
+**Abstract.** Distributional data are a continuous infinite-dimensional generalisation of compositional data.
+They are often observed in one of two forms: unaggregated values sampled from each distribution or histograms.
+We describe a sample smoothing method that maximises a penalised log-likelihood, in order to obtain spline coefficients on which we apply the multivariate ICS method.
+
+**Keywords.** Densities, diagonalisation, splines, ellipticity
+
+\bigskip\bigskip
+
+# Introduction {.unnumbered}
+
+Les données de distribution sont une généralisation continue en dimension infinie des données de composition.
+Elles sont souvent observées sous l'une des deux formes suivantes : valeurs non agrégées échantillonnées à partir de chaque loi ou histogrammes.
+@hron_simplicial_2016 ont adapté l'analyse en composantes principales (ACP) à ces derniers.
+Au cours de l'étape de prétraitement, les histogrammes sont lissés en densités basées sur des splines qui appartiennent à un espace fonctionnel à dimension finie, comme dans @machalova_compositional_2021.
+Ensuite, ils construisent l'opérateur de covariance des transformées de rapport logarithmique comme dans @van_den_boogaart_bayes_2014, et résolvent le problème des valeurs propres et des vecteurs propres de l'ACP à l'aide des coefficients de la base de splines.
+
+@tyler_invariant_2009 ont présenté la méthode *Invariant Coordinate Selection* (ICS) comme une généralisation de l'ACP basée sur la diagonalisation simultanée de deux matrices de dispersion.
+La méthode ICS transforme les données pour révéler le défaut d'ellipticité d'une distribution multivariée et peut être utilisée pour la détection des valeurs atypiques, comme dans @archimbaud_ics_2025 pour les données fonctionnelles, et @ruiz-gazen_detecting_2023 pour les données de composition.
+
+# Estimation des densités à partir des échantillons
+
+Nous proposons d'adapter la méthode ICS aux données de distribution de type échantillons non agrégés.
+Étant donné un ensemble d'échantillons, nous décrivons d'abord une étape alternative de prétraitement pour estimer directement chaque densité à l'aide de la maximisation de la log-vraisemblance négative pénalisée, qui produit des coefficients dans une base spline non contrainte.
+
+# Invariant Coordinate Selection
+
+Dans le sous-espace de dimension finie de fonctions splines considéré, la diagonalisation simultanée des opérateurs de dispersion se résume à une équation aux valeurs propres en dimension finie sur les coefficients d'une base de splines, dans laquelle apparaît la matrice de Gram des vecteurs de la base de splines.
+
+Nous comparons cette méthode ICS distributionnelle à la méthode ICS compositionnelle appliquée aux histogrammes.
+Nous illustrons les deux méthodes sur des données climatiques.
+La méthode ICS sur les histogrammes repose fortement sur le choix des classes, nécessite un traitement spécifique pour les classes vides et néglige l'ordre des classes, tandis que la méthode ICS sur données de distribution repose uniquement sur les nœuds et l'ordre des splines.
+
+# Bibliographie {#bibliographie .unnumbered}
+
+::: {#refs}
+:::

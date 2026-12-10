@@ -1,0 +1,237 @@
+% Beamer theme of mslides: the look of mslides.scss, for the PDF.
+% Sizes follow the 1280 x 720 px slides of reveal.js at 1 px = 0.75 pt, so that
+% the text and the plots keep their proportions.
+
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\RequirePackage{geometry}
+\RequirePackage{tikz}
+
+% ── Page and fonts ──────────────────────────────────────────────────────────
+
+\geometry{papersize={960pt,540pt}}
+\setbeamersize{text margin left=48pt, text margin right=48pt}
+
+\usefonttheme{professionalfonts}
+% `\fontseries{sb}` takes the semibold of each family, the weight 600 of the
+% slides.
+\setmainfont{Inter}[FontFace={sb}{n}{Font={Inter SemiBold}}, FontFace={sb}{it}{Font={Inter SemiBold Italic}}]
+\setsansfont{Inter}[FontFace={sb}{n}{Font={Inter SemiBold}}, FontFace={sb}{it}{Font={Inter SemiBold Italic}}]
+\setmonofont{JetBrains Mono}
+\newfontfamily\headingfont{Crimson Pro}[FontFace={sb}{n}{Font={Crimson Pro SemiBold}}, FontFace={sb}{it}{Font={Crimson Pro SemiBold Italic}}]
+\setmathfont{Latin Modern Math}
+
+% Body text 20 px; small text 0.75 of it.
+\renewcommand{\normalsize}{\fontsize{15pt}{21pt}\selectfont}
+\renewcommand{\small}{\fontsize{11.25pt}{15.75pt}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{11.25pt}{15.75pt}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{9pt}{12pt}\selectfont}
+\normalsize
+
+% ── Palette ─────────────────────────────────────────────────────────────────
+
+\definecolor{accent}{HTML}{5B3F8C}
+\definecolor{accentlight}{HTML}{8B6ABF}
+\definecolor{secondary}{HTML}{2D6A8A}
+\definecolor{muted}{HTML}{6B6B80}
+\definecolor{body}{HTML}{1D1D2B}
+\definecolor{heading}{HTML}{16213E}
+\definecolor{strong}{HTML}{493270}
+\definecolor{strongem}{HTML}{C0392B}
+\definecolor{important}{HTML}{A8463C}
+\definecolor{note}{HTML}{2E7D32}
+\definecolor{tip}{HTML}{00838F}
+\definecolor{warning}{HTML}{B8860B}
+% The colour code of signal and noise, in text and formulas.
+\definecolor{signal}{HTML}{1C7ED6}
+\definecolor{noise}{HTML}{D6336C}
+\colorlet{mixed}{accent}
+\definecolor{cov}{HTML}{2F9E44}
+\definecolor{covfour}{HTML}{E8590C}
+\colorlet{noisealpha}{noise}
+\definecolor{extension}{HTML}{9E9E9E}
+
+\setbeamercolor{normal text}{fg=body, bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{alerted text}{fg=strong}
+\setbeamercolor{frametitle}{fg=heading}
+\setbeamercolor{title}{fg=heading}
+\setbeamercolor{subtitle}{fg=muted}
+\setbeamercolor{author}{fg=body}
+\setbeamercolor{date}{fg=muted}
+\setbeamercolor{caption}{fg=muted}
+\setbeamercolor{caption name}{fg=muted}
+\setbeamercolor{itemize item}{fg=body}
+\setbeamercolor{enumerate item}{fg=body}
+\setbeamercolor{bibliography entry author}{fg=body}
+\setbeamercolor{bibliography entry title}{fg=body}
+\setbeamercolor{bibliography entry location}{fg=body}
+\setbeamercolor{bibliography entry note}{fg=body}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\textbullet}
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{caption}{\centering\small\insertcaption\par}
+% Captions without a label, small and muted, as the figure captions of the
+% slides; Quarto loads the caption package.
+\AtBeginDocument{%
+  \@ifpackageloaded{caption}{%
+    \DeclareCaptionFont{muted}{\color{muted}}%
+    \captionsetup{labelformat=empty, font={small, muted}}}{}}
+\setbeamertemplate{bibliography item}{}
+
+% Bold text in a darker accent, in red within italics; inside a span of the
+% colour code, bold keeps the colour of the span.
+\newcommand{\textsb}[1]{{\fontseries{sb}\selectfont#1}}
+\newcommand{\strongtext}[1]{\textsb{\color{strong}#1}}
+\newcommand{\strongemtext}[1]{\textsb{\color{strongem}#1}}
+
+% ── Slide titles ────────────────────────────────────────────────────────────
+
+% The title of the section, small and spaced above the slide title, which a
+% rule in the accent colour underlines.
+\setbeamertemplate{frametitle}{%
+  \vspace*{18pt}%
+  \ifx\insertsectionhead\@empty\else
+    {\fontsize{9.75pt}{9.75pt}\selectfont\fontseries{sb}\selectfont
+     \addfontfeatures{LetterSpace=12}\color{accent!70}%
+     \MakeUppercase{\insertsectionhead}\par}%
+    \vspace{3pt}%
+  \fi
+  {\headingfont\fontseries{sb}\selectfont\fontsize{23.25pt}{27pt}\selectfont
+   \color{heading}\insertframetitle\par}%
+  \vspace{2pt}%
+  {\color{accent}\rule{\linewidth}{1.5pt}}%
+}
+
+% ── Title page and section pages ────────────────────────────────────────────
+
+\setbeamertemplate{title page}{%
+  \centering
+  {\headingfont\fontseries{b}\selectfont\fontsize{36pt}{41pt}\selectfont
+   \color{heading}\inserttitle\par}%
+  \vspace{6pt}%
+  {\color{accent}\rule{0.6\linewidth}{2.25pt}\par}%
+  \vspace{12pt}%
+  {\color{muted}\insertsubtitle\par}%
+  \vspace{18pt}%
+  {\fontseries{sb}\selectfont\insertauthor\par}%
+  \vspace{6pt}%
+  {\small\color{muted}\insertdate\par}%
+}
+
+\AtBeginSection{%
+  \begin{frame}[plain, noframenumbering]
+    \centering
+    {\headingfont\fontseries{sb}\selectfont\fontsize{36pt}{41pt}\selectfont
+     \color{accent}\insertsectionhead\par}%
+    \vspace{3pt}%
+    {\color{accent!35}\rule{0.4\linewidth}{2.25pt}\par}%
+  \end{frame}%
+}
+
+% ── Footer, slide number and logo ───────────────────────────────────────────
+
+% Name on the left, title in the centre, occasion on the right, in the style
+% of the section title above the slide titles; the slide number in the bottom
+% right corner, A1, A2, ... in the appendix.
+\newcommand{\footerleft}{}
+\newcommand{\footercentre}{}
+\newcommand{\footerright}{}
+\newcommand{\footerstyle}{%
+  \fontsize{9pt}{9pt}\selectfont\fontseries{sb}\selectfont
+  \addfontfeatures{LetterSpace=12}\color{accent!70}}
+\newif\ifinappendix
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{%
+    \hspace{60pt}%
+    \parbox[b][18pt][t]{\dimexpr\paperwidth-120pt\relax}{%
+      \footerstyle
+      \MakeUppercase{\footerleft}\hfill
+      \MakeUppercase{\footercentre}\hfill
+      \MakeUppercase{\footerright}}%
+    \hfill
+    \parbox[b][18pt][t]{50pt}{\raggedleft
+      \fontsize{11.25pt}{11.25pt}\selectfont\fontseries{b}\selectfont
+      \color{accent}%
+      \ifinappendix A\arabic{appendixframe}\else\insertframenumber\fi}%
+    \hspace{13.5pt}}%
+  \vspace{4pt}%
+}
+% The logo of `\logo`, in the top right corner, when there is one: an empty
+% box has no height to scale.
+\setbeamertemplate{headline}{%
+  \sbox0{\insertlogo}%
+  \ifdim\ht0>0pt
+    \vbox to 0pt{\vskip10.5pt
+      \hbox to \paperwidth{\hfill\resizebox{!}{29pt}{\usebox0}\hspace{13.5pt}}\vss}%
+  \fi
+}
+% Not at the bottom of the right sidebar, where Beamer puts it by default.
+\setbeamertemplate{sidebar right}{}
+
+% Slides of the appendix, out of the count: numbered A1, A2, ... on their own.
+\newcounter{appendixframe}
+\newcommand{\appendixframe}{\global\inappendixtrue\stepcounter{appendixframe}}
+
+% Frames broken over several pages keep their title as it is.
+\setbeamertemplate{frametitle continuation}{}
+
+% A slide of a single large line, centred, such as the closing one.
+\newcommand{\centredline}[1]{%
+  \vfill
+  \begin{center}
+    {\headingfont\fontseries{sb}\selectfont\fontsize{36pt}{41pt}\selectfont
+     \color{accent}#1\par}%
+  \end{center}
+  \vfill}
+
+% ── Results and definitions ─────────────────────────────────────────────────
+
+% A coloured bar on the left, a light background of the same colour, and the
+% title in the heading font and that colour.
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\newenvironment{resultbox}[2]{%
+  \begin{tcolorbox}[enhanced, colback=#1!6, colframe=#1,
+      boxrule=0pt, leftrule=4pt, arc=0pt, outer arc=6pt, left=10pt, right=10pt,
+      top=6pt, bottom=6pt, before skip=9pt, after skip=9pt,
+      fonttitle=\headingfont\fontseries{sb}\selectfont, coltitle=#1,
+      colbacktitle=#1!6, title={#2}, titlerule=0pt, toptitle=2pt,
+      bottomtitle=0pt]}{%
+  \end{tcolorbox}}
+
+% ── Badges ──────────────────────────────────────────────────────────────────
+
+% A pill around a short label: outlined in its colour, or filled.
+\newcommand{\badge}[2]{%
+  \tikz[baseline=(b.base)]\node[draw=#1, line width=1.125pt, rounded corners=6pt,
+    inner xsep=6pt, inner ysep=1.5pt, text=#1,
+    font=\fontsize{11.25pt}{12pt}\selectfont\fontseries{sb}\selectfont] (b) {#2};}
+\newcommand{\badgefilled}[2]{%
+  \tikz[baseline=(b.base)]\node[draw=#1, fill=#1, line width=1.125pt,
+    rounded corners=6pt, inner xsep=6pt, inner ysep=1.5pt, text=white,
+    font=\fontsize{11.25pt}{12pt}\selectfont\fontseries{sb}\selectfont] (b) {#2};}
+
+% A boxed cell, built or highlighted.
+\newcommand{\cbox}[1]{%
+  \tikz[baseline=(b.base)]\node[draw=accent, fill=accent!14, line width=1.5pt,
+    rounded corners=4.5pt, inner xsep=6pt, inner ysep=2pt, text=accent] (b) {#1};}
+
+% ── PDF/A-2b ─────────────────────────────────────────────────────────────────
+
+% XMP metadata, sRGB output intent, colours written in RGB.
+\pdfvariable omitcharset=1
+\pdfvariable omitcidset=1
+\RequirePackage{hyperxmp}
+\hypersetup{pdfapart=2, pdfaconformance=B}
+\immediate\pdfextension obj stream attr{/N 3} file{sRGB.icc}
+\pdfextension catalog{/OutputIntents [<< /Type /OutputIntent /S /GTS_PDFA1
+  /DestOutputProfile \the\numexpr\pdffeedback lastobj\relax\space 0 R
+  /OutputConditionIdentifier (sRGB IEC61966-2.1)
+  /Info (sRGB IEC61966-2.1) >>]}
+\selectcolormodel{rgb}
+
+\mode<all>

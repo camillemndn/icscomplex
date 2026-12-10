@@ -1,0 +1,87 @@
+title: mslides
+author: Camille Mondon
+version: 0.1.0
+quarto-required: ">=1.10.0"
+contributes:
+  # Speaker notes from notes.qmd, then the Beamer handout of the reveal.js
+  # classes: list `mslides` in `filters`, after the filters that build
+  # figures (TikZ).
+  filters:
+    - notes.lua
+    - beamer.lua
+  formats:
+    revealjs:
+      theme: [simple, default, mslides.scss]
+      echo: true
+      date-format: long
+      fig-dpi: 300
+      fig-format: svg
+      code-fold: true
+      preview-links: auto
+      include-after-body:
+        - mathjax-scroll-view.html
+        # The appendix slides are out of the slide count: number them A1, A2, ...
+        - text: |
+            <script>
+              function numberAppendix() {
+                const slide = Reveal.getCurrentSlide();
+                const number = document.querySelector('.reveal .slide-number');
+                if (!slide || !number || slide.dataset.visibility !== 'uncounted') return;
+                const appendix = Array.from(document.querySelectorAll('.reveal .slides section[data-visibility="uncounted"]'));
+                number.textContent = 'A' + (appendix.indexOf(slide) + 1);
+              }
+              // reveal.js writes the slide number after these events: run just after.
+              Reveal.on('ready', () => setTimeout(numberAppendix));
+              Reveal.on('slidechanged', () => setTimeout(numberAppendix));
+            </script>
+          # Each slide title carries the title of its section, which
+          # mslides.scss shows above it.
+        - text: |
+            <script>
+              document.querySelectorAll('.reveal .slides section.level3 > h3').forEach(title => {
+                const heading = title.parentElement.parentElement
+                  .querySelector(':scope > section.level1 > h1');
+                if (heading) title.dataset.section = heading.textContent;
+              });
+            </script>
+      lightbox: false
+      smaller: false
+      slide-level: 3
+      slide-number: true
+      progress: true
+      transition: fade
+      transition-speed: fast
+      width: 1280
+      height: 720
+      margin: 0.08
+      center: false
+      auto-stretch: false
+      menu:
+        # The `---` continuation slides have no title: keep them out of the outline.
+        use-text-content-for-missing-titles: false
+        hide-missing-titles: true
+    beamer:
+      # A handout of the same slides, each in its last state.
+      pdf-engine: lualatex
+      theme: mslides
+      echo: true
+      date-format: long
+      fig-dpi: 300
+      format-resources:
+        - beamerthememslides.sty
+      # notheorems: the theorems of Quarto replace those of Beamer.
+      classoption: [handout, notheorems]
+      aspectratio: 43
+      fig-height: 4
+      colorlinks: false
+      link-citations: true
+      biblio-title: References
+      include-in-header:
+        - text: |
+            \setbeamerfont{subtitle}{size=\tiny}
+      # PDF/A-2b: hyperref gives every link the print flag that PDF/A requires.
+      hyperrefoptions:
+        - pdfa
+      slide-level: 3
+      fig-format: pdf
+      cite-method: citeproc

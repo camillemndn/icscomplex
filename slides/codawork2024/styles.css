@@ -1,0 +1,7 @@
+#references {
+  font-size: 21px;
+  column-count: 2;
+}
+#title-slide > p > a {
+  color: inherit !important;
+}

@@ -30,12 +30,10 @@ let
             (
               finalAttrs: old: {
                 version = "1.10.18";
-
                 src = prev.fetchurl {
                   url = "https://github.com/quarto-dev/quarto-cli/releases/download/v${finalAttrs.version}/quarto-${finalAttrs.version}-linux-amd64.tar.gz";
                   hash = "sha256-r60HG1vSLALy0wBpV0MYnTZQ4FN6Uwc+ZUtjDP8rDHM=";
                 };
-
                 patches = (old.patches or [ ]) ++ [
                   ./mermaid-pdf.patch
                   # The ipynb renderer nests a Blocks preamble of layout-ncol figures, which
@@ -44,127 +42,114 @@ let
                 ];
               }
             );
-
-        rPackages = prev.rPackages.override {
-          overrides = with prev.rPackages; {
-            dda = buildRPackage {
-              name = "dda";
-              src = pkgs.fetchFromGitHub {
-                owner = "camillemndn";
-                repo = "dda";
-                rev = "v0.0.0.9021";
-                hash = "sha256-aIlpJ2Mea0huPTjvzVbaaJIpBJq/hSM8moLxgBCpU7g=";
-              };
-              nativeBuildInputs = [
-                pkgs.cargo
-                pkgs.rustc
-              ];
-              propagatedBuildInputs = [
-                dplyr
-                fda
-                ggplot2
-                tidyr
-              ];
-            };
-
-            ICSFun = buildRPackage {
-              name = "ICSFun";
-              src = pkgs.fetchFromGitHub {
-                owner = "camillemndn";
-                repo = "ICSFun";
-                rev = "v0.0.0.9001";
-                hash = "sha256-QqLdXgslGIOydVt1hQkvlFKloAJ0agG8f8sg7TZ4I0o=";
-              };
-              propagatedBuildInputs = [
-                compositions
-                fda
-                GGally
-                ggplot2
-                gridExtra
-                ICS
-                ICSOutlier
-                memoise
-              ];
-            };
-
-            tidyfun = buildRPackage {
-              name = "tidyfun";
-              src = pkgs.fetchFromGitHub {
-                owner = "tidyfun";
-                repo = "tidyfun";
-                rev = "d9c4adbd2ff1179cc1f37cb34464e42f5fe2739a";
-                hash = "sha256-uSpwjZZ2+GZZpNn5PFwHfRal7o5MTd5rST8jKd6Kpdo=";
-              };
-              propagatedBuildInputs = [
-                tf
-                dplyr
-                GGally
-                ggplot2
-                pillar
-                purrr
-                tibble
-                tidyr
-                tidyselect
-              ];
-            };
-          };
-        };
-      })
-      (_: prev: {
-        panache = prev.panache.overrideAttrs (
-          finalAttrs: _: {
-            version = "3.10.0";
-
-            src = prev.fetchFromGitHub {
-              owner = "jolars";
-              repo = "panache";
-              tag = "v${finalAttrs.version}";
-              hash = "sha256-13v2J7qRgkX55vjFt0daU26J/IhmECCr1H0fVEW72rk=";
-            };
-
-            cargoDeps = prev.rustPlatform.fetchCargoVendor {
-              inherit (finalAttrs) src;
-              name = "panache-${finalAttrs.version}";
-              hash = "sha256-D8SfoPjfIHnrvjYG6lJbqAHL1jkAI5st2105OP9md6s=";
-            };
-          }
-        );
       })
     ];
   };
 
-  r-deps = with pkgs.rPackages; [
-    dda
-    DeBoinR
-    fdaoutlier
-    ICSFun
-    sf
-    tf
-    tidyfun
-    tidyverse
+  inherit (pkgs) lib;
+  inherit (lib) fileset;
 
-    devtools
-    languageserver
-    quarto
+  # R packages for rendering come from renv.lock; quarto finds them through
+  # renderEnv.variables.
+  renderEnv = (import inputs.quarto2nix { inherit pkgs; }).mkEnv { src = ./.; };
+
+  # Editor and terminal tools on top of the R packages of the render.
+  devR = renderEnv.R.override (old: {
+    packages =
+      old.packages
+      ++ (with pkgs.rPackages; [
+        devtools
+        languageserver
+        quarto
+      ]);
+  });
+
+  renderInputs = [
+    pkgs.librsvg
+    pkgs.quarto
+    pkgs.texliveFull
+    pkgs.which
   ];
+
+  renderVariables = renderEnv.variables // {
+    LOCALE_ARCHIVE = "${pkgs.glibcLocales}/lib/locale/locale-archive";
+    LC_ALL = "en_US.UTF-8";
+  };
+
+  tracked = fileset.gitTracked ./.;
+
+  # A deck is a directory of `slides` whose `index.qmd` is tracked; nested
+  # `index.qmd` (an abstract) are not decks of their own.
+  slideNames = map (p: baseNameOf (dirOf p)) (
+    builtins.filter (p: baseNameOf p == "index.qmd" && dirOf (dirOf p) == ./slides) (
+      fileset.toList (fileset.intersection tracked ./slides)
+    )
+  );
+
+  # Each deck renders the formats its front matter lists.
+  buildSlides =
+    name:
+    pkgs.stdenv.mkDerivation (
+      renderVariables
+      // {
+        name = "camillemondon-icscomplex-slides-${name}";
+        src = fileset.toSource {
+          root = ./.;
+          fileset = fileset.intersection tracked (
+            fileset.unions [
+              ./data
+              ./images
+              ./references
+              ./slides/_extensions
+              ./slides/authors.yml
+              (./slides + "/${name}")
+            ]
+          );
+        };
+        nativeBuildInputs = renderInputs;
+        buildPhase = ''
+          export HOME=$TMPDIR TEXMFVAR=$TMPDIR/texmf-var
+          quarto render slides/${name}/index.qmd
+        '';
+        installPhase = ''
+          mkdir -p $out
+          # Keep execution caches and sources out of the published deck.
+          tar -C slides/${name} --exclude=./index_cache --exclude=./.quarto --exclude=./_extensions \
+            -cf - . | tar -C "$out" -xf -
+          rm -f $out/*.qmd $out/data $out/references
+          # The deck links to images outside it: the published deck carries them.
+          rm $out/images
+          cp -rL --no-preserve=mode slides/${name}/images $out/images
+        '';
+      }
+    );
+
+  slides = lib.genAttrs slideNames buildSlides;
 
   pre-commit-hook = (import inputs.git-hooks).run {
     src = ./.;
 
-    # git-hooks.nix resolves hook binaries from its own nixpkgs, so pin the
-    # panache hooks to the same derivation as the shell.
+    # Use the same Panache derivation in the hooks and the development shell.
     tools = { inherit (pkgs) panache; };
 
     hooks = {
-      statix.enable = true;
+      statix = {
+        enable = true;
+        # lon rewrites this generated file on every update.
+        args = [
+          "--ignore"
+          "lon.nix"
+        ];
+      };
       deadnix.enable = true;
       rfc101 = {
         enable = true;
         name = "RFC-101 formatting";
-        entry = "${pkgs.lib.getExe pkgs.nixfmt}";
+        entry = "${lib.getExe pkgs.nixfmt}";
         files = "\\.nix$";
       };
       commitizen.enable = true;
+      # Plain Markdown notes and READMEs are left as written.
       panache-format = {
         enable = true;
         files = "\\.(qmd|Rmd)$";
@@ -178,42 +163,34 @@ let
 in
 
 rec {
-  devShells.default = pkgs.mkShell {
-    nativeBuildInputs = with pkgs; [
-      lon
-      (quarto.override { extraRPackages = r-deps; })
-      (rWrapper.override { packages = r-deps; })
-      texliveFull
-      librsvg
-      panache
-      air-formatter
-    ];
-    shellHook = ''
-      ${pre-commit-hook.shellHook}
-    '';
-  };
+  devShells.default = pkgs.mkShell (
+    renderEnv.variables
+    // {
+      PANACHE_BIN = lib.getExe pkgs.panache;
+      nativeBuildInputs = with pkgs; [
+        lon
+        quarto
+        devR
+        texliveFull
+        librsvg
+        panache
+        air-formatter
+        ruff
+      ];
+      shellHook = ''
+        ${pre-commit-hook.shellHook}
+      '';
+    }
+  );
 
   packages.x86_64-linux = {
-    website = pkgs.callPackage (
-      {
-        stdenv,
-        image_optim,
-        quarto,
-        texliveFull,
-        which,
-        ...
-      }:
-
-      stdenv.mkDerivation {
+    website = pkgs.stdenv.mkDerivation (
+      renderVariables
+      // {
         name = "camillemondon-icscomplex";
         src = builtins.fetchGit ./.;
 
-        buildInputs = [
-          image_optim
-          (quarto.override { extraRPackages = r-deps; })
-          texliveFull
-          which
-        ];
+        nativeBuildInputs = renderInputs ++ [ pkgs.image_optim ];
 
         HOME = ".";
 
@@ -224,10 +201,15 @@ rec {
 
         installPhase = ''
           cp -r _manuscript $out
+          mkdir -p $out/slides
+          ${lib.concatMapStrings (n: ''
+            cp -r --no-preserve=mode ${slides.${n}} $out/slides/${n}
+          '') slideNames}
         '';
       }
-    ) { };
-  };
+    );
+  }
+  // lib.mapAttrs' (n: lib.nameValuePair "slides-${n}") slides;
 
   checks.default = {
     inherit packages;

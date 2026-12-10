@@ -1,0 +1,69 @@
+---
+title: Invariant Coordinate Selection for Distributional Data
+subtitle: CoDaWork2024, Girona
+author:
+  - name:
+      given: Camille
+      family: Mondon
+    url: https://camillemondon.com
+    email: camille.mondon@tse-fr.eu
+    orcid: 0009-0007-4569-990X
+    roles:
+      - conceptualization
+      - investigation
+      - writing – original draft
+  - name:
+      given: Anne M.
+      family: Ruiz
+    url: https://www.tse-fr.eu/fr/people/anne-ruiz-gazen
+    email: anne.ruiz-gazen@tse-fr.eu
+    orcid: 0000-0001-8970-8061
+  - name:
+      given: Christine
+      family: Thomas-Agnan
+    url: https://www.tse-fr.eu/fr/people/christine-thomas-agnan
+    email: christine.thomas@tse-fr.eu
+    orcid: 0000-0002-6430-3110
+    theme: cosmo
+    fig-format: svg
+    code-fold: true
+bibliography: ../references/references.bib
+format:
+  html:
+    csl: ../references/chicago-author-date-fr.csl
+  pdf:
+    documentclass: article
+    fontsize: 12pt
+    number-sections: true
+    fig-format: pdf
+    cite-method: biblatex
+    biblio-style: authoryear
+    link-citations: true
+    colorlinks: false
+    geometry:
+      - left=2.5cm
+      - right=2.5cm
+      - top=2.5cm
+      - bottom=2.5cm
+    pdf-engine: pdflatex
+    include-in-header:
+      - text: |
+          \setlength{\parindent}{0.6cm}
+---
+
+Distributional data are a continuous infinite-dimensional generalization of compositional data.
+They are often observed in one of two forms: unaggregated values sampled from each distribution or histograms.
+@hron_simplicial_2016 adapted Principal Component Analysis (PCA) to the latter.
+During the preprocessing step, they smooth the histograms into spline-based densities that belong to a finite-dimensional functional space, as in @machalova_compositional_2021.
+Then, they construct the covariance operator of the log-ratio transforms as in @van_den_boogaart_bayes_2014, and solve the eigenvalue-eigenvector problem of PCA using the spline coefficients.
+
+@tyler_invariant_2009 introduced Invariant Coordinate Selection (ICS) as a generalization of PCA based on the simultaneous diagonalization of two scatter matrices.
+ICS measures the lack of ellipticity of a multivariate distribution and can be used for outlier detection, as in @archimbaud_ics_2025 for functional data, and @ruiz-gazen_detecting_2023 for compositional data.
+
+We propose to adapt ICS to unaggregated distributional data.
+Given a sampled distributional data set, we first describe an alternative preprocessing step to directly estimate each density using penalized negative log-likelihood maximization, which yields coefficients in an unconstrained spline basis.
+In this finite-dimensional spline subspace, the simultaneous diagonalization of the scatter operators comes down to a finite-dimensional eigenvalue-eigenvector problem on the spline coefficients, in which the Gram matrix of the spline basis vectors appears.
+
+We compare this distributional ICS method to the compositional ICS method applied on histograms.
+We illustrate both methods with Vietnamese climate data, where daily maximum temperatures per province over 30 years are used to estimate annual temperature densities.
+ICS on histograms relies heavily on the choice of bins, needs a specific treatment for empty bins and neglects the order of the bins, while distributional ICS only relies on the knots and order of splines.
