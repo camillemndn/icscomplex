@@ -6,7 +6,6 @@ subtitle: |
   [![](images/viasm.png){#fig-viasm height='2em'}](https://viasm.edu.vn/)
 date: May 30, 2024
 logo: images/sciencesconf.png
-metadata-files: [../authors.yml]
 bibliography: references/references.bib
 csl: references/chicago-author-date-fr.csl
 format:

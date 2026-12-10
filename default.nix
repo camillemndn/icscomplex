@@ -101,7 +101,7 @@ let
               ./images
               ./references
               ./slides/_extensions
-              ./slides/authors.yml
+              ./slides/_quarto.yml
               (./slides + "/${name}")
             ]
           );
@@ -114,7 +114,7 @@ let
         installPhase = ''
           mkdir -p $out
           # Keep execution caches and sources out of the published deck.
-          tar -C slides/${name} --exclude=./index_cache --exclude=./.quarto --exclude=./_extensions \
+          tar -C slides/${name} --exclude=./index_cache --exclude=./.quarto \
             -cf - . | tar -C "$out" -xf -
           rm -f $out/*.qmd $out/data $out/references
           # The deck links to images outside it: the published deck carries them.

@@ -1,4 +1,10 @@
-# The authors of the paper, for every deck: metadata-files in their front matter.
+# The decks form a project of their own, apart from the manuscript above; their
+# mslides formats come from _extensions.
+project:
+  type: default
+  render:
+    - "*/index.qmd"
+
 author:
   - name:
       given: Camille

@@ -1,5 +1,10 @@
 project:
   type: manuscript
+  # The decks under slides/ are a project of their own, not notebooks of the
+  # manuscript.
+  render:
+    - "*.qmd"
+    - "!slides/"
 
 bibliography: references.bib
 cache: true
