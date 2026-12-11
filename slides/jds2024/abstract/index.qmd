@@ -1,6 +1,6 @@
 ---
 lang: fr
-bibliography: ../references/references.bib
+bibliography: ../../../references.bib
 format:
   html:
     title: Détection d'atypiques sur données de distribution
@@ -25,7 +25,7 @@ format:
             country: France
             postal-code: 31000
             url: https://www.tse-fr.eu/department-mathematics-and-statistics
-    csl: ../references/chicago-author-date-fr.csl
+    csl: ../../../chicago-author-date-fr.csl
     theme: cosmo
     fig-format: svg
     code-fold: true

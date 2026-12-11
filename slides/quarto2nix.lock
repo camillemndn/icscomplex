@@ -1,0 +1,74 @@
+{
+  "documents": {
+    "codawork2024/index.qmd": {
+      "formats": [
+        "mslides-revealjs"
+      ],
+      "includes": [],
+      "inputs": [
+        "../data/vietnam/cpc/vnt_cpc_pro_stars.RData",
+        "codawork2024"
+      ],
+      "languages": [
+        "r"
+      ]
+    },
+    "helsinki2025/index.qmd": {
+      "formats": [
+        "mslides-revealjs"
+      ],
+      "includes": [],
+      "inputs": [
+        "../data",
+        "../data/comparison-methods.rds",
+        "../data/finland/finclim.RData",
+        "../data/finland/finregions.RData",
+        "../data/finland/fint.RData",
+        "helsinki2025/data"
+      ],
+      "languages": [
+        "r"
+      ]
+    },
+    "jds2024/index.qmd": {
+      "formats": [
+        "mslides-revealjs"
+      ],
+      "includes": [],
+      "inputs": [
+        "../data/vietnam/cpc/vnt_cpc_pro_stars.RData",
+        "jds2024"
+      ],
+      "languages": [
+        "r"
+      ]
+    },
+    "tse2025/index.qmd": {
+      "formats": [
+        "mslides-beamer",
+        "mslides-revealjs"
+      ],
+      "includes": [],
+      "inputs": [
+        "../data/comparison-methods.rds",
+        "../data/france/occitanie.RData",
+        "../data/france/ocdepts.RData",
+        "tse2025/data"
+      ],
+      "languages": [
+        "r"
+      ]
+    }
+  },
+  "project": {
+    "execute-dir": "file",
+    "formats": [],
+    "output-dir": null,
+    "render": [
+      "*/index.qmd",
+      "!*/abstract/"
+    ],
+    "type": "default"
+  },
+  "version": 1
+}

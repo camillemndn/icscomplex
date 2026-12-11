@@ -6,8 +6,8 @@ subtitle: |
   [![](images/viasm.png){#fig-viasm height='2em'}](https://viasm.edu.vn/)
 date: June 19, 2025
 logo: images/tse.svg
-bibliography: references/references.bib
-csl: references/chicago-author-date-fr.csl
+bibliography: ../../references.bib
+csl: ../../chicago-author-date-fr.csl
 format:
   mslides-revealjs:
     css: styles.css

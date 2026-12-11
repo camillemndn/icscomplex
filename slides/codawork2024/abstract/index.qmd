@@ -27,10 +27,10 @@ author:
     theme: cosmo
     fig-format: svg
     code-fold: true
-bibliography: ../references/references.bib
+bibliography: ../../../references.bib
 format:
   html:
-    csl: ../references/chicago-author-date-fr.csl
+    csl: ../../../chicago-author-date-fr.csl
   pdf:
     documentclass: article
     fontsize: 12pt
