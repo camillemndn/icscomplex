@@ -1287,12 +1287,12 @@ An operator $S: \mathcal E \rightarrow \mathcal S^+ (E)$ (where $\mathcal S^+ (E
 
 1. Invariance by equality in distribution:
    $$
-   \forall (X,Y) \in \mathcal E^2, X \sim Y \Rightarrow S[X] = S[Y].
+     \forall (X,Y) \in \mathcal E^2, X \sim Y \Rightarrow S[X] = S[Y].
    $$
 
 2. Affine equivariance:
    $$
-   \forall X \in \mathcal E, \forall A \in \mathcal{GL} (E), \forall b \in E, S[AX + b] = A S[X] A^*.
+     \forall X \in \mathcal E, \forall A \in \mathcal{GL} (E), \forall b \in E, S[AX + b] = A S[X] A^*.
    $$
 :::
 
@@ -1425,24 +1425,24 @@ First, let us verify that the problem $\operatorname{ICS} (X^{\mathcal F}, S_1^{
 (a) The application $\varphi$ is linear so it is measurable.
     Moreover, if $X \in \mathcal E$, $A \in \mathcal{GL} (F)$ and $b \in F$, then
     $$
-    \|\varphi(X)\|_F = \| X \|_E
+      \|\varphi(X)\|_F = \| X \|_E
     $$
     and
     $$
-    A \varphi(X) + b = \varphi \left( \varphi^{-1} \circ A \circ \varphi (X) + \varphi^{-1}(b) \right)
+      A \varphi(X) + b = \varphi \left( \varphi^{-1} \circ A \circ \varphi (X) + \varphi^{-1}(b) \right)
     $$
     where $\varphi^{-1} \circ A \circ \varphi (X) + \varphi^{-1}(b) \in \mathcal E$.
 
 (b) If $X \in \mathcal E$, $S_\ell^{\mathcal F} [\varphi (X)] = \varphi \circ S_\ell^{\mathcal E} [X] \circ \varphi^{-1}$ is a non-negative symmetric operator and if $Y \in \mathcal E$ verifies $\varphi (X) \sim \varphi (Y)$, then $X \sim Y$ (because the Borel $\sigma$-algebra on $E$ is the pullback by $\varphi$ of that on $F$) so that, for $\ell \in \{ 1, 2 \}$,
     $$
-    S_\ell^{\mathcal F} [\varphi (X)] = \varphi \circ S_\ell^{\mathcal E} [X] \circ \varphi^{-1} = \varphi \circ S_\ell^{\mathcal E} [Y] \circ \varphi^{-1} = S_\ell^{\mathcal F} [\varphi (Y)]
+      S_\ell^{\mathcal F} [\varphi (X)] = \varphi \circ S_\ell^{\mathcal E} [X] \circ \varphi^{-1} = \varphi \circ S_\ell^{\mathcal E} [Y] \circ \varphi^{-1} = S_\ell^{\mathcal F} [\varphi (Y)]
     $$
     and
     $$
-    \begin{gathered}
-    S_\ell^{\mathcal F} [A \varphi(X) + b] = \varphi \circ S_\ell^{\mathcal E} [\varphi^{-1} \circ A \circ \varphi (X) + \varphi^{-1}(b)] \circ \varphi^{-1} \\
-    = A \circ \varphi \circ S_\ell^{\mathcal E} [X] \circ \varphi^{-1} \circ A^* = A S_\ell^{\mathcal F} [\varphi(X)] A^*.
-    \end{gathered}
+      \begin{gathered}
+        S_\ell^{\mathcal F} [A \varphi(X) + b] = \varphi \circ S_\ell^{\mathcal E} [\varphi^{-1} \circ A \circ \varphi (X) + \varphi^{-1}(b)] \circ \varphi^{-1} \\
+        = A \circ \varphi \circ S_\ell^{\mathcal E} [X] \circ \varphi^{-1} \circ A^* = A S_\ell^{\mathcal F} [\varphi(X)] A^*.
+      \end{gathered}
     $$
 
 (c) The isometry $\varphi$ preserves the linear rank of any finite sequence of vectors of $E$.
