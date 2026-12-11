@@ -11,24 +11,21 @@ csl: references/chicago-author-date-fr.csl
 format:
   mslides-revealjs:
     css: styles.css
-    # A slide for each level-2 heading, with level-3 headings inside.
-    slide-level: 2
-    smaller: true
 
 filters:
   - mslides
 ---
 
-# Outline {background-color="#DCF2F1" color="#0F1035"}
+### Outline
 
 0. Introduction and distributional data
 1. Coordinate-free ICS (***Invariant Coordinate Selection***)
 2. Implementation
 3. Application
 
-# Introduction {background-color="#DCF2F1" color="#0F1035"}
+# Introduction
 
-## Aim: studying climate in Vietnam
+### Aim: studying climate in Vietnam
 
 **Source:** CPC Global Unified Temperature\ [@noaa_psl_cpc_1979], see also\ [@trinh_discrete_2023].
 
@@ -45,13 +42,14 @@ t0 <- as.Date("2016-01-01")
 vnt_cpc_pro_stars |> filter(time %in% c(t0, t0 + 121, t0 + 244)) |> select(tmax) |> plot()
 ```
 
-## Distributional data analysis
+### Distributional data analysis
 
 - **Maximum Penalised Likelihood** density estimation\ [@silverman_estimation_1982]
 - The smooth densities are compositional splines and belong to the **Bayes Hilbert space $B^2 ([a,b])$**\ [@van_den_boogaart_bayes_2014].
 
 ```{r}
 #| label: fig-vntd-plot
+#| fig-height: 4
 #| fig-cap: Yearly densities of daily max.
 #|   temperature of some Vietnamese provinces between 2013 and 2016.
 #| results: false
@@ -73,7 +71,9 @@ class(vnt$t_max) <- c("ddl", "fdl", "list")
 vnt |> plot_funs(t_max) + labs(x = "Daily max. temperature (°C)", y = "Density")
 ```
 
-# Coordinate-free ICS {background-color="#DCF2F1" color="#0F1035"}
+# Coordinate-free ICS
+
+### Setting
 
 - Setting: $(E, \langle\cdot,\cdot\rangle)$ Euclidean space of dimension $p$\
   *Examples: $\mathbb R^p$, square matrices, functions (polynomials, splines).*
@@ -166,9 +166,9 @@ arrows_stop <- arrows_start - e$vectors * 2 * sign(diag(e$vectors))
 arrows(arrows_start[, 1], arrows_start[, 2], arrows_stop[, 1], arrows_stop[, 2], col = "#009e73", lty = "dotted")
 ```
 
-## Invariant Coordinate Selection
+### Invariant Coordinate Selection
 
-### Formalising the problem
+#### Formalising the problem
 
 ::: {#def-ics .incremental}
 # ICS problem
@@ -194,7 +194,7 @@ arrows(arrows_start[, 1], arrows_start[, 2], arrows_stop[, 1], arrows_stop[, 2],
 $X = \mathbb EX + \sum_{i=1}^p z_i h^*_i$ where $\color{#009e73}{H^*} = (h^*_i)_{1 \leq i \leq p} = (\color{#0072b2}{S_1} [X] h_i)_{1 \leq i \leq p}$ is the dual basis of $\color{#009e73}{H}$.
 :::
 
-## Weighted covariance operators
+### Weighted covariance operators
 
 ::: {.incremental}
 - $\operatorname{Cov}_w$ **$w$-weighted covariance operator** is defined for some r.v $X \in E$ by:
@@ -215,13 +215,13 @@ $X = \mathbb EX + \sum_{i=1}^p z_i h^*_i$ where $\color{#009e73}{H^*} = (h^*_i)_
   $$
 :::
 
-# Implementation {background-color="#DCF2F1" color="#0F1035"}
+# Implementation
 
-## Previous work
+### Previous work
 
 ::: {.columns}
 ::::: {.column}
-### ICS
+#### ICS
 
 - On multivariate data: $E = \mathbb R^p$, with `R` packages:
   - `ICS`
@@ -232,7 +232,7 @@ $X = \mathbb EX + \sum_{i=1}^p z_i h^*_i$ where $\color{#009e73}{H^*} = (h^*_i)_
 :::::
 
 ::::: {.column}
-### Distributional data
+#### Distributional data
 
 - Density estimation: `fda::density.fd` computes B-splines coordinates of approximated solutions to the Maximum Penalised Likelihood problem.
 - CB and ZB-splines basis\ [@machalova_compositional_2021].
@@ -240,7 +240,7 @@ $X = \mathbb EX + \sum_{i=1}^p z_i h^*_i$ where $\color{#009e73}{H^*} = (h^*_i)_
 :::::
 :::
 
-## From $E$ to $\mathbb R^p$
+### From $E$ to $\mathbb R^p$
 
 Let
 
@@ -261,11 +261,11 @@ For any basis $H$ of $E$, these are equivalent:
 |     |                                    |        |                                                                                                             |      |               |
 :::
 
-# Application {background-color="#DCF2F1" color="#0F1035"}
+# Application
 
-## Temperature distributions in Vietnam
+### Temperature distributions in Vietnam
 
-### Dimension reduction
+#### Dimension reduction
 
 ```{r}
 #| label: fig-vntd-regions
@@ -289,13 +289,15 @@ vnt |>
 vnt |> plot_funs(t_max, color = region) + facet_wrap(vars(year)) + labs(x = "Max. temperature (°C)", y = "Density")
 ```
 
-# Perspectives {background-color="#DCF2F1" color="#0F1035"}
+# Conclusion
+
+### Perspectives
 
 - Cross-validate the smoothing parameters
 - Continue developing the `dda` package and submit to CRAN
 - Generalise to Hilbert spaces
 
-# *Thank you for listening!* {background-color="#DCF2F1" color="#0F1035"}
+## *Thank you for listening!* {.center}
 
 - [x] **Temperature distribution data:** reducing the dimension with ICS
 - [x] **Pre-processing:** ICS needs an **inner product** on a **finite-dimensional space** containing all the estimated densities
@@ -303,14 +305,14 @@ vnt |> plot_funs(t_max, color = region) + facet_wrap(vars(year)) + labs(x = "Max
 - [x] **Implementation:** using coordinates in a CB-spline basis
 - [ ] *Any questions?*
 
-# References
+### References
 
 ::: {#refs}
 :::
 
-# Appendix {background-color="#DCF2F1" color="#0F1035"}
+# Appendix
 
-## Scatter operators
+### Scatter operators
 
 - $(E, \langle\cdot,\cdot\rangle)$ Euclidean space of dimension $p$.\
 
@@ -331,7 +333,7 @@ vnt |> plot_funs(t_max, color = region) + facet_wrap(vars(year)) + labs(x = "Max
       \forall A \in \mathcal{GL} (E), \forall b \in E, S[AX + b] = A S[X] A^*
     $$
 
-## Proof of @prp-reconstructing
+### Proof of @prp-reconstructing
 
 ::: {.proof}
 Let us decompose $S_1[X]^{-1} (X - \mathbb EX)$ over the basis $H$, which is orthonormal in $(E, \langle\cdot, S_1[X]\cdot\rangle)$:
@@ -343,7 +345,7 @@ S_1[X]^{-1} (X - \mathbb EX) &= \sum_{i=1}^p z_i h_i
 The dual basis $H^*$ of $H$ is the one that satisfies $\langle h_i, h^*_j \rangle = \delta_{ij}$ for all $1 \leq i,j \leq p$ and we know from the definition of ICS that this holds for $(S_1[X] h_i)_{1 \leq i \leq p}$.
 :::
 
-## Proof of @prp-ics-gram
+### Proof of @prp-ics-gram
 
 ::: {.proof}
 In ICS, the first step is to centre the data so wlog: $\mathbb E [X] = 0$.\
@@ -363,7 +365,7 @@ $$
 $$
 :::
 
-## Compositional ICS on histogram data
+### Compositional ICS on histogram data
 
 ```{r}
 #| label: fig-ics-hist
@@ -410,7 +412,7 @@ vnth |>
   guides(shape = "none")
 ```
 
-## Bayes space and CB-splines
+### Bayes space and CB-splines
 
 ::: {.r-fit-text}
 **Source:** @van_den_boogaart_bayes_2014 and @machalova_compositional_2021.

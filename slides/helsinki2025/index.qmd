@@ -12,9 +12,6 @@ csl: references/chicago-author-date-fr.csl
 format:
   mslides-revealjs:
     css: styles.css
-    # A slide for each level-2 heading, with level-3 headings inside.
-    slide-level: 2
-    smaller: true
 
 filters:
   - mslides
@@ -29,16 +26,16 @@ library(sf)
 theme_set(theme_minimal(base_size = 16))
 ```
 
-# Outline {background-color="#DCF2F1" color="#0F1035"}
+### Outline
 
 0. Temperature distributions in Finland
 1. Coordinate-free ICS (***Invariant Coordinate Selection***)
 2. Functional outlier detection using coordinate-free ICS
 3. Comparison with other methods
 
-# How to study climate change in Finland? {background-color="#DCF2F1" color="#0F1035"}
+# How to study climate change in Finland?
 
-## From temperature data...
+### From temperature data...
 
 ```{r}
 #| label: fig-fintmap
@@ -67,7 +64,7 @@ ggplot(finregions) +
   labs(color = "Temperature (deg. Celsius)")
 ```
 
-## ...to temperature distribution trends
+### ...to temperature distribution trends
 
 ```{r}
 #| label: fig-fintd-plot
@@ -91,6 +88,8 @@ fint_trend |>
 
 # How to apply ICS to this distributional dataset?
 
+### What ICS requires
+
 ICS, as defined by @tyler_invariant_2009, requires:
 
 (1) observations from a random vector $X$ in the space $\mathbb R^p$;
@@ -100,7 +99,7 @@ ICS, as defined by @tyler_invariant_2009, requires:
 
 What if $X$ is a functional (or distributional) object?
 
-## Idea 1: back to a coordinate vector {.incremental}
+### Idea 1: back to a coordinate vector {.incremental}
 
 ::: {.incremental}
 - Find a way to send the functional object $X$ to some space $\mathbb R^p$, using either
@@ -118,7 +117,7 @@ What if $X$ is a functional (or distributional) object?
   - *How to link the output of ICS to the original functional object $X$?* In particular, the eigenvectors might be distorted in the chosen basis is not orthonormal.
 :::
 
-## Idea 2
+### Idea 2
 
 ::: {.incremental}
 - Still find an approximation of $X$ in a finite-dimensional functional space $E$.
@@ -259,7 +258,9 @@ ggplot(fint_trend_scatters_2) +
 :::::
 :::
 
-# Coordinate-free ICS {background-color="#DCF2F1" color="#0F1035"}
+# Coordinate-free ICS
+
+### Setting
 
 - Setting: $(E, \langle\cdot,\cdot\rangle)$ Euclidean space of dimension $p$\
   *Examples: $\mathbb R^p$, square matrices, functions (polynomials, splines).*
@@ -363,7 +364,7 @@ fint_trend |>
   guides(alpha = "none", shape = "none")
 ```
 
-## A link between ICS problems
+### A link between ICS problems
 
 ::: {#prp-isometry-covw}
 Let $(E, \langle\cdot,\cdot\rangle_E) \overset{\varphi}{\rightarrow} (F, \langle\cdot,\cdot\rangle_F)$ be an isometry between two Euclidean spaces of dimension $p$ and $w_1, w_2 : \mathbb R^+ \rightarrow \mathbb R$ two measurable functions.
@@ -377,7 +378,7 @@ holds for $\ell \in \{ 1, 2 \}$, as well as the equivalence between the followin
 (ii) $(\varphi(H), \Lambda)$ solves $\operatorname{ICS} (\varphi(X), \operatorname{Cov}_{w_1}^F, \operatorname{Cov}_{w_2}^F)$ in the space $F$.
 :::
 
-## Implementation
+### Implementation
 
 Let
 
@@ -447,11 +448,11 @@ ggplot(finregions) +
 
 # Comparison with other methods
 
-## Data generating process with outlier contamination
+### Data generating process with outlier contamination
 
 ![Three schemes to generate density data with outliers.](https://camillemondon.com/dda/articles/ICS_files/figure-html/fig-comparison_schemes-1.jpg){#fig-comparison-schemes}
 
-## ROC curves
+### ROC curves
 
 ```{r}
 #| label: fig-comparison-roc
@@ -482,7 +483,7 @@ ggplot(comparison_avg, aes(FPR_avg, TPR_avg, color = Scheme, group = Scheme)) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 ```
 
-## Area under the curve (AUC)
+### Area under the curve (AUC)
 
 ```{r}
 #| label: fig-comparison-auc
@@ -498,7 +499,7 @@ ggplot(comparison_auc_summary, aes(reorder(paste(Method, Transf, sep = "\n"), -A
   labs(x = "")
 ```
 
-# *Thank you for listening!* {background-color="#DCF2F1" color="#0F1035"}
+## *Thank you for listening!* {.center}
 
 - [x] **Temperature distribution data:** reducing the dimension with ICS
 - [x] **Pre-processing:** ICS needs an **inner product** on a **finite-dimensional space** containing all the estimated densities
@@ -511,14 +512,14 @@ For more details:\ [@mondon_ics_2026].
 
 *Any questions?*
 
-# References
+### References
 
 ::: {#refs}
 :::
 
-# Appendix {background-color="#DCF2F1" color="#0F1035"}
+# Appendix
 
-## Scatter operators
+### Scatter operators
 
 - $(E, \langle\cdot,\cdot\rangle)$ Euclidean space of dimension $p$.\
 
@@ -539,7 +540,7 @@ For more details:\ [@mondon_ics_2026].
       \forall A \in \mathcal{GL} (E), \forall b \in E, S[AX + b] = A S[X] A^*
     $$
 
-## Proof of @prp-reconstructing
+### Proof of @prp-reconstructing
 
 ::: {.proof}
 Let us decompose $S_1[X]^{-1} (X - \mathbb EX)$ over the basis $H$, which is orthonormal in $(E, \langle\cdot, S_1[X]\cdot\rangle)$:
@@ -551,7 +552,7 @@ S_1[X]^{-1} (X - \mathbb EX) &= \sum_{i=1}^p z_i h_i
 The dual basis $H^*$ of $H$ is the one that satisfies $\langle h_i, h^*_j \rangle = \delta_{ij}$ for all $1 \leq i,j \leq p$ and we know from the definition of ICS that this holds for $(S_1[X] h_i)_{1 \leq i \leq p}$.
 :::
 
-## Proof of @cor-ics-gram
+### Proof of @cor-ics-gram
 
 ::: {.proof}
 In ICS, the first step is to centre the data so wlog: $\mathbb E [X] = 0$.\
@@ -571,7 +572,7 @@ $$
 $$
 :::
 
-## Bayes space and CB-splines
+### Bayes space and CB-splines
 
 ::: {.r-fit-text}
 **Source:** @van_den_boogaart_bayes_2014 and @machalova_compositional_2021.

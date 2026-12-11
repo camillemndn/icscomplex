@@ -10,12 +10,7 @@ bibliography: references/references.bib
 csl: references/chicago-author-date-fr.csl
 format:
   mslides-revealjs:
-    css:
-      - styles.css
-      - author-name.css
-      # A slide for each level-2 heading, with level-3 headings inside.
-    slide-level: 2
-    smaller: true
+    css: styles.css
     title-slide-attributes:
       data-notes: |
         Today, I will summarise my first article as a PhD student under the supervision
@@ -26,7 +21,6 @@ format:
         and distributional data.
   mslides-beamer:
     logo: images/tse.pdf
-    slide-level: 2
     # The colours of the two scatter operators, as in styles.css.
     include-in-header:
       - text: |
@@ -47,7 +41,7 @@ library(sf)
 theme_set(theme_minimal(base_size = 16))
 ```
 
-## Outline
+### Outline
 
 ::: {.notes}
 So that's our theoretical aim.
@@ -67,7 +61,7 @@ Again, I won't get into details, but I will give you the intuition to interpret 
 
 # Preprocessing
 
-## From temperature data...
+### From temperature data...
 
 - **Source:** Daily weather observations in Occitanie by [**Météo France**](https://www.data.gouv.fr/fr/datasets/6569b51ae64326786e4e8e1a/).
 
@@ -102,10 +96,11 @@ ggplot(ocdepts) +
 
 - **Total size:** 300 stations $\times$ 65 years $\times$ 365 days > **4 million observations**.
 
-## ...through distributional time series...
+### ...through distributional time series...
 
 ```{r}
 #| label: fig-oct
+#| fig-height: 4
 #| fig-cap: Annual maximum temperature densities for the TOULOUSE-BLAGNAC station, grouped by decade.
 #| fig-format: jpeg
 
@@ -116,7 +111,7 @@ oct |>
   labs(x = "Temperature", y = "Density")
 ```
 
-## ...to trend slope densities
+### ...to trend slope densities
 
 **Interpretation:** using odds ratios defined by @maier_additive_2025.
 
@@ -139,7 +134,7 @@ c(mean(oct_slope$tx)) |>
   labs(x = "Temperature", y = "Density")
 ```
 
-## Data set of trend slope densities
+### Data set of trend slope densities
 
 ::: {.columns}
 ::::: {.column width="30%"}
@@ -181,7 +176,7 @@ oct_slope |> plot_funs(tx) + labs(x = "Temperature", y = "Density")
 :::::
 :::
 
-## Scatter operators
+### Scatter operators
 
 ::: {.columns}
 ::::: {.column width="45%"}
@@ -272,7 +267,7 @@ ggplot(oct_slope_scatters_2) +
 
 # Coordinate-free ICS
 
-## ICS problem
+### ICS problem
 
 ::: {.columns}
 ::::: {.column}
@@ -350,7 +345,7 @@ tx_ics_eigen |>
 :::::
 :::
 
-## Invariant coordinates
+### Invariant coordinates
 
 ::: {.columns}
 ::::: {.column width="70%"}
@@ -380,7 +375,7 @@ is the $i$-th **invariant coordinate** of $X$.
 :::::
 :::
 
-## Reconstructing the curves
+### Reconstructing the curves
 
 ::: {.columns}
 ::::: {.column}
@@ -426,7 +421,7 @@ is the dual basis of $H = (h_j)_{1 \leq j \leq p}$.
 :::::
 :::
 
-## A link between ICS problems
+### A link between ICS problems
 
 ::: {#prp-isometry-covw}
 Let $(E, \langle\cdot,\cdot\rangle_E) \overset{\varphi}{\rightarrow} (F, \langle\cdot,\cdot\rangle_F)$ be an isometry between two Euclidean spaces of dimension $p$ and $\class{scatterone}{w_1}, \class{scattertwo}{w_2} : \mathbb R^+ \rightarrow \mathbb R$ two measurable functions.
@@ -442,7 +437,7 @@ Moreover, for any basis $H = (h_1, \dots, h_p)$ of $E$ and any $\Lambda = (\lamb
 are equivalent.
 :::
 
-## Implementation
+### Implementation
 
 Let
 
@@ -465,7 +460,7 @@ For any basis $H$ of $E$, these are equivalent:
 |     |                                       |        |                                                                                                                |      |               |
 :::
 
-## Outlier detection using ICS
+### Outlier detection using ICS
 
 ::: {.columns}
 ::::: {.column width="55%"}
@@ -535,7 +530,7 @@ oct_slope |>
 :::::
 :::
 
-## Results for the case study
+### Results for the case study
 
 ```{r}
 #| label: fig-oct_slope-ics-outlier
@@ -563,7 +558,7 @@ ggplot(ocdepts) +
 
 # Comparison with other methods
 
-## Monte Carlo simulations
+### Monte Carlo simulations
 
 ::: {.columns}
 ::::: {.column}
@@ -589,7 +584,7 @@ then **choose a metric**:
 :::::
 :::
 
-## ROC curves
+### ROC curves
 
 ```{r}
 #| label: fig-comparison-roc
@@ -620,7 +615,7 @@ ggplot(comparison_avg, aes(FPR_avg, TPR_avg, color = Scheme, group = Scheme)) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 ```
 
-## Area under the curve (AUC)
+### Area under the curve (AUC)
 
 ```{r}
 #| label: fig-comparison-auc
@@ -636,7 +631,7 @@ ggplot(comparison_auc_summary, aes(reorder(paste(Method, Transf, sep = "\n"), -A
   labs(x = "")
 ```
 
-# *Thank you for listening!* {background-color="#DCF2F1" color="#0F1035"}
+## *Thank you for listening!* {.center}
 
 - [x] **Temperature distribution data:** reducing the dimension with ICS
 - [x] **Pre-processing:** ICS needs an **inner product** on a **finite-dimensional space** containing all the estimated densities
@@ -649,14 +644,14 @@ For more details: @mondon_ics_2026.
 
 *Any questions?*
 
-# References
+### References
 
 ::: {#refs}
 :::
 
-# Appendix {.appendix visibility="uncounted" background-color="#DCF2F1" color="#0F1035"}
+# Appendix {.appendix visibility="uncounted"}
 
-## Scatter operators {.appendix visibility="uncounted"}
+### Scatter operators {.appendix visibility="uncounted"}
 
 - $(E, \langle\cdot,\cdot\rangle)$ Euclidean space of dimension $p$.\
 
@@ -677,7 +672,7 @@ For more details: @mondon_ics_2026.
       \forall A \in \mathcal{GL} (E), \forall b \in E, S[AX + b] = A S[X] A^*
     $$
 
-## Proof of @prp-reconstructing {.appendix visibility="uncounted"}
+### Proof of @prp-reconstructing {.appendix visibility="uncounted"}
 
 ::: {.proof}
 Let us decompose $S_1[X]^{-1} (X - \mathbb EX)$ over the basis $H$, which is orthonormal in $(E, \langle\cdot, S_1[X]\cdot\rangle)$:
@@ -691,7 +686,7 @@ $$
 The dual basis $H^*$ of $H$ is the one that satisfies $\langle h_j, h^*_j \rangle = \delta_{ij}$ for all $1 \leq i,j \leq p$ and we know from the definition of ICS that this holds for $(S_1[X] h_j)_{1 \leq j \leq p}$.
 :::
 
-## Proof of @cor-ics-gram {.appendix visibility="uncounted"}
+### Proof of @cor-ics-gram {.appendix visibility="uncounted"}
 
 ::: {.proof}
 In ICS, the first step is to centre the data so wlog: $\mathbb E [X] = 0$.\
@@ -711,7 +706,7 @@ $$
 $$
 :::
 
-## Bayes space and CB-splines {.appendix visibility="uncounted"}
+### Bayes space and CB-splines {.appendix visibility="uncounted"}
 
 ::: {.r-fit-text}
 **Source:** @van_den_boogaart_bayes_2014 and @machalova_compositional_2021.

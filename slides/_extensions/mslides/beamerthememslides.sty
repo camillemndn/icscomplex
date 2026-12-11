@@ -132,6 +132,16 @@
   \end{frame}%
 }
 
+% A level-2 heading over slides, as on the reveal.js deck: centred, without
+% the rule of the sections.
+\AtBeginSubsection{%
+  \begin{frame}[plain, noframenumbering]
+    \centering
+    {\headingfont\fontseries{sb}\selectfont\fontsize{36pt}{41pt}\selectfont
+     \color{accent}\insertsubsectionhead\par}%
+  \end{frame}%
+}
+
 % ── Footer, slide number and logo ───────────────────────────────────────────
 
 % Name on the left, title in the centre, occasion on the right, in the style

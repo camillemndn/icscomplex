@@ -61,7 +61,9 @@ contributes:
         use-text-content-for-missing-titles: false
         hide-missing-titles: true
     beamer:
-      # A handout of the same slides, each in its last state.
+      # A handout of the same slides, each in its last state, next to the
+      # reveal.js deck.
+      output-file: handout.pdf
       pdf-engine: lualatex
       theme: mslides
       echo: true
