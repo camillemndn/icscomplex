@@ -324,7 +324,7 @@ h_dual_shift$coefs <- sweep(h_dual_shift$coefs, 1, -c(mean(fint_trend$tday))$coe
 tday_ics_eigen |>
   mutate(H_dual_shift = as.list(as_dd(h_dual_shift))) |>
   plot_funs(H_dual_shift, color = index) +
-  geom_function(fun = function(x) eval(c(mean(fint_trend$tday)), x), color = "black", linetype = "dotted") +
+  geom_function(fun = function(x) dd_eval(c(mean(fint_trend$tday)), x), color = "black", linetype = "dotted") +
   facet_wrap(vars(index)) +
   labs(x = "Temperature (deg. Celsius)", y = "Density")
 ```
@@ -435,7 +435,7 @@ fint_trend |>
   filter(outlying) |>
   plot_funs(tday, color = region) +
   ylim(NA, 0.1) +
-  geom_function(fun = function(x) eval(c(mean(fint_trend$tday)), x), color = "black", linetype = "dotted") +
+  geom_function(fun = function(x) dd_eval(c(mean(fint_trend$tday)), x), color = "black", linetype = "dotted") +
   labs(x = "Temperature (deg. Celsius)", y = "Density") +
   guides(color = "none")
 

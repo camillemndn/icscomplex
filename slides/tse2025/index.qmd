@@ -392,7 +392,7 @@ h_dual_shift$coefs <- sweep(h_dual_shift$coefs, 1, -c(mean(oct_slope$tx))$coefs)
 tx_ics_eigen |>
   mutate(H_dual_shift = as.list(as_dd(h_dual_shift))) |>
   plot_funs(H_dual_shift, color = gen_kurtosis) +
-  geom_function(fun = function(x) eval(c(mean(oct_slope$tx)), x), color = "black", linetype = "dotted") +
+  geom_function(fun = function(x) dd_eval(c(mean(oct_slope$tx)), x), color = "black", linetype = "dotted") +
   scale_y_continuous(n.breaks = 3) +
   facet_wrap(vars(index)) +
   labs(x = "Temperature", y = "Density") +

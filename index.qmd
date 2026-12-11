@@ -751,7 +751,7 @@ simulation_gp_margin <- function(n, p) {
   sim <- fdaoutlier::simulation_model5(n, p, outlier_rate = 0.02)
   y <- tibble(f = split(sim$data, row(sim$data))) |> mutate(f = as_dd(f, lambda = 1, nbasis = 10))
   tt <- seq(min(sim$data), max(sim$data), length.out = p)
-  densities_matrix <- t(eval(c(y$f), tt))
+  densities_matrix <- t(dd_eval(c(y$f), tt))
   colnames(densities_matrix) <- tt
   list(data = densities_matrix, true_outliers = replace(integer(n), sim$true_outliers, 1))
 }
