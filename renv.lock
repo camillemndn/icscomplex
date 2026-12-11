@@ -5723,6 +5723,47 @@
       "Maintainer": "Kirill Müller <kirill@cynkra.com>",
       "Repository": "CRAN"
     },
+    "tidyfun": {
+      "Package": "tidyfun",
+      "Version": "0.2.0",
+      "Source": "Repository",
+      "Depends": [
+        "R (>= 4.1)",
+        "tf (>= 0.5.0)"
+      ],
+      "Imports": [
+        "cli",
+        "dplyr",
+        "GGally",
+        "ggplot2",
+        "grid",
+        "pillar",
+        "purrr",
+        "rlang",
+        "tibble",
+        "tidyr (>= 1.0.0)",
+        "tidyselect (>= 1.0.0)"
+      ],
+      "Suggests": [
+        "covr",
+        "fda",
+        "fdasrvf",
+        "gridExtra",
+        "janitor",
+        "knitr",
+        "lme4",
+        "maps",
+        "mgcv",
+        "refund",
+        "rmarkdown",
+        "scales",
+        "testthat (>= 3.0.0)",
+        "tidyverse",
+        "vctrs",
+        "viridisLite"
+      ],
+      "Repository": "CRAN"
+    },
     "tidyr": {
       "Package": "tidyr",
       "Version": "1.3.2",

@@ -450,7 +450,80 @@ ggplot(finregions) +
 
 ### Data generating process with outlier contamination
 
-![Three schemes to generate density data with outliers.](https://camillemondon.com/dda/articles/ICS_files/figure-html/fig-comparison_schemes-1.jpg){#fig-comparison-schemes}
+```{r}
+#| label: fig-comparison-schemes
+#| fig-cap: Three schemes to generate density data with outliers.
+#| fig-height: 4
+#| echo: false
+#| message: false
+#| results: false
+
+library(tidyfun)
+
+# The simulation schemes of the article.
+schemes <- c("GP_clr", "Gumbel", "GP_margin")
+
+simulation_gp_clr <- function(n, p) {
+  sim <- fdaoutlier::simulation_model4(n, p, mu = 15, outlier_rate = 0.02)
+  y <- exp(tfd(sim$data, arg = seq(0, 1, length.out = p)))
+
+  list(data = as.matrix(y / tf_integrate(y)), true_outliers = replace(integer(n), sim$true_outliers, 1))
+}
+
+dgumbel <- function(x, mu = 0, beta = 1) {
+  z <- (x - mu) / beta
+  exp(-z - exp(-z)) / beta
+}
+
+simulation_gumbel <- function(n, p, outlier_rate = 0.02, deterministic = TRUE) {
+  tt <- seq(0, 1, length.out = p)
+  a <- matrix(rnorm(n, sd = 0.01), nrow = p, ncol = n, byrow = TRUE)
+  b <- matrix(rnorm(n, sd = 0.01), nrow = p, ncol = n, byrow = TRUE)
+  y <- dgumbel(tt, mu = 0.25 + a, beta = 0.05 + b)
+  dtt <- fdaoutlier:::determine(deterministic, n, outlier_rate)
+  n_outliers <- dtt$n_outliers
+  true_outliers <- dtt$true_outliers
+  if (n_outliers > 0) {
+    a <- matrix(rnorm(n_outliers, sd = 0.01), nrow = p, ncol = n_outliers, byrow = TRUE)
+    b <- matrix(rnorm(n_outliers, sd = 0.01), nrow = p, ncol = n_outliers, byrow = TRUE)
+    y[, true_outliers] <- dgumbel(tt, mu = 0.32 + a, beta = 0.05 + b)
+  }
+  rownames(y) <- tt
+  return(list(data = t(y), true_outliers = replace(integer(n), true_outliers, 1)))
+}
+
+simulation_gp_margin <- function(n, p) {
+  sim <- fdaoutlier::simulation_model5(n, p, outlier_rate = 0.02)
+  y <- tibble(f = split(sim$data, row(sim$data))) |> mutate(f = as_dd(f, lambda = 1, nbasis = 10))
+  tt <- seq(min(sim$data), max(sim$data), length.out = p)
+  densities_matrix <- t(dd_eval(c(y$f), tt))
+  colnames(densities_matrix) <- tt
+  list(data = densities_matrix, true_outliers = replace(integer(n), sim$true_outliers, 1))
+}
+
+generate_data <- function(scheme, n = 200, p = 100) {
+  print(paste("Generating", scheme, "data"))
+  switch(scheme, "GP_clr" = simulation_gp_clr(n, p), "Gumbel" = simulation_gumbel(n, p), "GP_margin" = simulation_gp_margin(n, p))
+}
+
+# One sample of each scheme, outliers in red.
+set.seed(2025)
+tibble(Scheme = schemes) |>
+  mutate(sim = map(Scheme, \(x) generate_data(x, p = 200))) |>
+  mutate(sim = map(sim, function(x) {
+    tibble(
+      data = tfd(x$data),
+      `true outlier` = as.character(x$true_outliers == 1)
+    )
+  })) |>
+  unnest(sim) |>
+  arrange(`true outlier`) |>
+  ggplot() +
+  scale_colour_manual(values = c("TRUE" = "red", "FALSE" = "grey")) +
+  geom_spaghetti(aes(y = data, color = `true outlier`, linetype = `true outlier`)) +
+  facet_wrap(~Scheme, scales = "free") +
+  labs(y = "density")
+```
 
 ### ROC curves
 
