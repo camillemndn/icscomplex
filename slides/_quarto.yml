@@ -4,6 +4,8 @@ project:
   type: default
   render:
     - "*/index.qmd"
+    # The abstracts of the talks are not decks.
+    - "!*/abstract/"
 
 author:
   - name:

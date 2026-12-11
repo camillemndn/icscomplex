@@ -27,9 +27,9 @@
       "owner": "camillemndn",
       "repo": "quarto2nix",
       "branch": "main",
-      "revision": "d4029aca7a28923d0db6deaca79bafec5e630b65",
-      "url": "https://github.com/camillemndn/quarto2nix/archive/d4029aca7a28923d0db6deaca79bafec5e630b65.tar.gz",
-      "hash": "sha256-WnlK64be9/Cs76SyhW2g7FNTuvOaLptW3/w5POiXUcI="
+      "revision": "8bbfb26f83dea7ee9e372be2239508a39aba8280",
+      "url": "https://github.com/camillemndn/quarto2nix/archive/8bbfb26f83dea7ee9e372be2239508a39aba8280.tar.gz",
+      "hash": "sha256-T39ELFUkm15S+1dE32TFQ5KCU723Oi7AFsQZdiAv/JU="
     }
   }
 }
