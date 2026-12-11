@@ -631,6 +631,8 @@ ggplot(comparison_auc_summary, aes(reorder(paste(Method, Transf, sep = "\n"), -A
   labs(x = "")
 ```
 
+# Conclusion
+
 ## *Thank you for listening!* {.center}
 
 - [x] **Temperature distribution data:** reducing the dimension with ICS
@@ -708,7 +710,6 @@ $$
 
 ### Bayes space and CB-splines {.appendix visibility="uncounted"}
 
-::: {.r-fit-text}
 **Source:** @van_den_boogaart_bayes_2014 and @machalova_compositional_2021.
 
 - $P = \frac1{\lambda(I)} \lambda$ uniform probability measure over $I = [a,b]$.
@@ -719,4 +720,3 @@ $$
 - **B-splines basis** $B = (B_i)_{-q \leq i \leq k}$ of $\mathcal S_{q+1}^\Delta (I) \subset L^2 (P)$, the subspace of polynomial splines on $I$ of order $q + 1$ and with knots $\Delta$.
 - **ZB-splines basis** $Z = (Z_i)_{-q+1 \leq i \leq k-1} = \left( \frac{\mathrm d B_i}{\mathrm dx} \right)_{-q+1 \leq i \leq k-1}$ of $\mathcal Z_q^\Delta (I) = \mathcal S_q^\Delta (I) \cap L^2_0 (P)$
 - **CB-splines basis** $C = (C_i)_{-q+1 \leq i \leq k-1} = (\operatorname{clr}^{-1} (Z_i))_{-q+1 \leq i \leq k-1}$ of $\mathcal C_q^\Delta (I)$ which is a **Euclidean subspace of $B^2 (P)$ of dimension $p = k + q - 1$**.
-:::

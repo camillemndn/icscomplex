@@ -27,7 +27,7 @@ filters:
 
 ### Aim: studying climate in Vietnam
 
-**Source:** CPC Global Unified Temperature\ [@noaa_psl_cpc_1979], see also\ [@trinh_discrete_2023].
+**Source:** CPC Global Unified Temperature\ [@noaa_psl_cpc_1979], see also\ [@trinh_scalar-on-distribution_2026].
 
 ```{r}
 #| label: fig-vntmap
@@ -165,6 +165,8 @@ e <- list(vectors = solve(t(icsobj$W)), values = icsobj$gen_kurtosis)
 arrows_stop <- arrows_start - e$vectors * 2 * sign(diag(e$vectors))
 arrows(arrows_start[, 1], arrows_start[, 2], arrows_stop[, 1], arrows_stop[, 2], col = "#009e73", lty = "dotted")
 ```
+
+## Definition
 
 ### Invariant Coordinate Selection
 
@@ -414,7 +416,6 @@ vnth |>
 
 ### Bayes space and CB-splines
 
-::: {.r-fit-text}
 **Source:** @van_den_boogaart_bayes_2014 and @machalova_compositional_2021.
 
 - $P = \frac1{\lambda(I)} \lambda$ uniform probability measure over $I = [a,b]$.
@@ -425,4 +426,3 @@ vnth |>
 - **B-splines basis** $B = (B_i)_{-q \leq i \leq k}$ of $\mathcal S_{q+1}^\Delta (I) \subset L^2 (P)$, the subspace of polynomial splines on $I$ of order $q + 1$ and with knots $\Delta$.
 - **ZB-splines basis** $Z = (Z_i)_{-q+1 \leq i \leq k-1} = \left( \frac{\mathrm d B_i}{\mathrm dx} \right)_{-q+1 \leq i \leq k-1}$ of $\mathcal Z_q^\Delta (I) = \mathcal S_q^\Delta (I) \cap L^2_0 (P)$
 - **CB-splines basis** $C = (C_i)_{-q+1 \leq i \leq k-1} = (\operatorname{clr}^{-1} (Z_i))_{-q+1 \leq i \leq k-1}$ of $\mathcal C_q^\Delta (I)$ which is a **Euclidean subspace of $B^2 (P)$ of dimension $p = k + q - 1$**.
-:::

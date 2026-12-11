@@ -35,13 +35,14 @@ contributes:
               Reveal.on('slidechanged', () => setTimeout(numberAppendix));
             </script>
           # Each slide title carries the title of its section, which
-          # mslides.scss shows above it.
+          # mslides.scss shows above it, unless it repeats the slide title.
         - text: |
             <script>
               document.querySelectorAll('.reveal .slides section.level3 > h3').forEach(title => {
                 const heading = title.parentElement.parentElement
                   .querySelector(':scope > section.level1 > h1');
-                if (heading) title.dataset.section = heading.textContent;
+                if (heading && heading.textContent !== title.textContent)
+                  title.dataset.section = heading.textContent;
               });
             </script>
       lightbox: false
